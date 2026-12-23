@@ -25,7 +25,7 @@ def features(data):
                            for op in (np.mean, np.std)])
 
 
-def load(path):
+def load(path, transform=features):
     if hashlib.sha256(Path(path).read_bytes()).hexdigest() != SHA:
         raise ValueError('Unexpected archive checksum')
     groups = {'A': [], 'B': []}
@@ -35,7 +35,7 @@ def load(path):
             if match:
                 camera, label, key = match.groups()
                 data = archive.read(name)
-                groups[camera].append((key, features(data), int(label == 'busy'),
+                groups[camera].append((key, transform(data), int(label == 'busy'),
                                        hashlib.sha256(data).digest()))
     if sum(map(len, groups.values())) != 12584:
         raise ValueError({k: len(v) for k, v in groups.items()})

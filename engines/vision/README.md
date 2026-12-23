@@ -16,3 +16,21 @@ The script verifies the observed archive checksum, trains on A and evaluates B e
 See results.json. Rows are actual free, occupied. Columns are predicted free, occupied, then unknown for selective mode only. Binary threshold 0.5 gives 84.27% accuracy vs 74.55% always occupied. In selective mode scores between 0.25 and 0.75 abstain. These are exploratory thresholds without calibration. Of 1117 free predictions, 288 were occupied. 1737 of 6413 cases were unknown. Repeated frames from one lot are correlated. A held-out camera does not establish generalization to new sites.
 
 JSONL is an intermediate historical record with camera-local slot ID and source-local capture time. Georeferencing and timezone verification are required before map schema conversion. Keep the map unchanged. Next test on an independent lot with a separate validation split for threshold selection.
+
+## Experiment 02 — PyTorch CNN
+
+Use the same Python environment and verified archive as above. Tested with Python 3.12 and PyTorch 2.8.0+cpu on Linux. Keep exports and checkpoints outside Git.
+
+```sh
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m unittest
+python vision.py /tmp/park.zip /tmp/b.jsonl
+python cnn.py /tmp/park.zip /tmp/model.pt /tmp/cnn.jsonl
+python compare.py /tmp/park.zip /tmp/b.jsonl /tmp/cnn.jsonl
+```
+
+Both scripts use the same verified ZIP and shared split loader. The comparison checks each export against camera B by capture time and slot in archive sort order, then independently counts the three outcomes. No training images or weights are committed. Load the local checkpoint into network() via load_state_dict(torch.load(path, weights_only=True)) and call eval() before inference.
+
+Four convolution blocks operate on 40×40 grayscale crops normalized per example. Training from scratch uses seed 42, AdamW, ten fixed epochs on A, random horizontal flips and Gaussian noise. B was used for reporting only. No threshold search or checkpoint selection on B. CPU and library differences can affect numerical results.
+
+See cnn-results.json and results.json with identical matrix conventions. Both use the same numerical thresholds. Scores are uncalibrated, so the share of answered cases varies. The same camera B benchmark has now been inspected for both experiments. Reserve a new lot for final evaluation. Neither model provides current occupancy or coordinates.
