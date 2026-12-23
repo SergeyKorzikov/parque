@@ -1,0 +1,37 @@
+# Architecture — v0.1 foundation
+
+```text
+OpenFreeMap style / OpenMapTiles vector POIs
+                  │
+        real discovery adapter
+                  │
+        client-side domain types ───── separately scoped demo fixture
+                  │                               │
+               MapLibre GL JS + React map / details / layer controls
+                  │
+                Vite dist
+                  │
+               GitHub Pages
+```
+
+The browser renders geographic data directly; there is no backend. Map POI data is processed only for viewing the visible map, not collected into a derivative database. Tile coordinate IDs are ephemeral; they must not be reused as persistent space identifiers. The feature adapter accepts only `poi.subclass=parking` point features and never turns other POIs or source attributes into availability status.
+
+The parking view uses three independent switches: discovery, last-known availability, coverage. Real availability is unknown for all facilities. No monitored coverage is claimed. Real mode never displays synthetic features. Demo mode shows fabricated individual spots and a fictional footprint while geography remains a normal basemap.
+
+The schema in `schemas/parking-observation.schema.json` is a proposed interoperability contract for future data/vision/geo engines, not a persistence service or live source. It includes observation, acquisition and processing time separately, mode, confidence and provenance. Real coverage must come from verified visible footprint of an actual data source.
+
+## Next iteration
+
+1. Research and register one genuinely usable observation source.
+2. Verify license, retrieval, visibility/georeferencing, timestamps and repeatability.
+3. Add a source adapter that emits the contracted discovery features, observations and coverage footprints with IDs, source links and time.
+4. Validate source against manually labelled images and report limits, including unknowns.
+
+No fees, prediction, server or ML training are introduced at this stage.
+
+## Limitations
+
+- Parking POI tiles are generalized and incomplete. Counts are visible map features, not authoritative facilities/capacity or total coverage. Feature coordinates may be approximate, names may use local language, and parking legality/access/current existence may differ.
+- Mapping data is neither a vehicle observation nor a live feed. Map style updates are independent of real occupancy.
+- Public map hosting has no availability guarantee; a network or WebGL error can block or degrade the map. No tiles are cached for offline use.
+- No location telemetry is collected by parque. The provider receives the ordinary tile requests for the viewed geography, including location-based views when requested. Do not use while driving.

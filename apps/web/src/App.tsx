@@ -1,0 +1,173 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { MapView, type Layers, type MapHandle, type MapState, type Viewport } from './MapView'
+import { coordinatesText, DISCOVERY_MIN_ZOOM, formatObservationTime, observationLabel, START, START_ZOOM, type Mode, type Parking } from './domain'
+
+const INITIAL_LAYERS: Layers = { discovery: true, availability: true, coverage: true }
+
+function Icon({ kind }: { kind: 'pin' | 'layers' | 'target' | 'plus' | 'minus' | 'close' | 'arrow' | 'info' | 'reset' | 'map' | 'chevron' }) {
+  const paths: Record<typeof kind, React.ReactNode> = {
+    pin: <><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
+    layers: <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>,
+    target: <><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></>,
+    plus: <path d="M12 5v14M5 12h14"/>, minus: <path d="M5 12h14"/>,
+    close: <path d="m6 6 12 12M6 18 18 6"/>,
+    arrow: <path d="M8 16 16 8M8 8h8v8"/>,
+    info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>,
+    reset: <><path d="M3 12a9 9 0 1 1 3 6.7M3 12V5m0 7h7"/></>,
+    map: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></>,
+    chevron: <path d="m9 6 6 6-6 6"/>,
+  }
+  return <svg aria-hidden="true" className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">{paths[kind]}</svg>
+}
+
+function LayerToggle({ label, description, enabled, onChange }: { label: string; description: string; enabled: boolean; onChange: () => void }) {
+  return <label className="layer-toggle">
+    <span><strong>{label}</strong><small>{description}</small></span>
+    <input type="checkbox" checked={enabled} onChange={onChange} />
+    <span className="switch" aria-hidden="true" />
+  </label>
+}
+
+function Detail({ parking, close }: { parking: Parking; close: () => void }) {
+  const demo = parking.mode === 'demo'
+  return <section className="detail" aria-label="Selected parking details">
+    <div className="detail-top"><span className="eyebrow">{demo ? 'SIMULATED SPACE' : 'MAPPED FACILITY'}</span><button className="icon-button small" onClick={close} aria-label="Close parking details"><Icon kind="close"/></button></div>
+    <h2>{parking.name}</h2>
+    <p className={`status-text ${parking.status}`}><span className={`dot ${parking.status}`}/>{observationLabel(parking)}{demo && parking.status !== 'unknown' ? ' · simulated' : ''}</p>
+    <dl>
+      <div><dt>Source</dt><dd>{parking.source}</dd></div>
+      <div><dt>Observation</dt><dd>{formatObservationTime(parking.observedAt)}</dd></div>
+      <div><dt>Coordinates</dt><dd>{coordinatesText(parking.coordinates)}</dd></div>
+      <div><dt>Current availability</dt><dd>Unknown</dd></div>
+    </dl>
+    <p className="note">{demo ? 'Synthetic scenario. This is not a real parking space or model result.' : 'Map feature only. Access, capacity, prices, and current status have not been verified.'}</p>
+    {parking.sourceUrl && <a className="source-link" href={parking.sourceUrl} target="_blank" rel="noreferrer">View original map <Icon kind="arrow"/></a>}
+  </section>
+}
+
+export function App() {
+  const [mode, setMode] = useState<Mode>('real')
+  const [layers, setLayers] = useState<Layers>(INITIAL_LAYERS)
+  const [selected, setSelected] = useState<Parking | null>(null)
+  const [visible, setVisible] = useState<Parking[]>([])
+  const [viewport, setViewport] = useState<Viewport>({ center: START, zoom: START_ZOOM })
+  const [mapState, setMapState] = useState<MapState>('loading')
+  const [retry, setRetry] = useState(0)
+  const [geoMessage, setGeoMessage] = useState('')
+  const [locating, setLocating] = useState(false)
+  const [about, setAbout] = useState(false)
+  const [sheetExpanded, setSheetExpanded] = useState(false)
+  const map = useRef<MapHandle>(null)
+  const panel = useRef<HTMLElement>(null)
+  const demo = mode === 'demo'
+  useEffect(() => {
+    if (!about) return
+    const handle = (event: KeyboardEvent) => { if (event.key === 'Escape') setAbout(false) }
+    window.addEventListener('keydown', handle)
+    return () => window.removeEventListener('keydown', handle)
+  }, [about])
+
+  const choose = useCallback((parking: Parking | null) => {
+    setSelected(parking)
+    if (parking) {
+      setSheetExpanded(true)
+      if (panel.current) panel.current.scrollTop = 0
+    }
+  }, [])
+  const changeMode = (next: Mode) => {
+    if (next === mode) return
+    setMode(next); setSelected(null); setVisible([]); setGeoMessage(''); setSheetExpanded(false)
+    setLayers(INITIAL_LAYERS)
+  }
+  const toggleLayer = (layer: keyof Layers) => {
+    setLayers(old => ({ ...old, [layer]: !old[layer] }))
+    if (layer !== 'coverage') setSelected(null)
+  }
+  const locate = () => {
+    if (!navigator.geolocation) { setGeoMessage('Location is not supported on this device.'); return }
+    setLocating(true); setGeoMessage('Requesting your location…')
+    navigator.geolocation.getCurrentPosition(
+      pos => { map.current?.locate([pos.coords.longitude, pos.coords.latitude]); setLocating(false); setGeoMessage('Location shown on the map.'); },
+      err => { setLocating(false); setGeoMessage(err.code === 1 ? 'Location permission denied.' : 'Could not determine your location. Try again.'); },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 },
+    )
+  }
+  const pickFromList = (parking: Parking) => { choose(parking); map.current?.fly(parking.coordinates, Math.max(viewport.zoom, 17)) }
+  const count = visible.filter(p => p.mode === mode).length
+  const listed = visible.filter(p => p.mode === mode)
+  const sourceAvailable = mapState === 'ready' || mapState === 'degraded'
+
+  return <main className="app-shell">
+    <header className="topbar">
+      <a className="wordmark" href="./" aria-label="parque home">parque<span>.</span></a>
+      <div className="header-caption"><span className="header-divider"/>Parking discovery</div>
+      <div className="header-right"><span className="version">v0.1.0</span><button className="about-button" onClick={() => setAbout(true)}><Icon kind="info"/><span>About</span></button></div>
+    </header>
+
+    <section className="workspace">
+      <aside ref={panel} className={`sidebar ${sheetExpanded ? 'expanded' : ''}`} aria-label="Parking controls and results">
+        <button className="sheet-handle" aria-expanded={sheetExpanded} onClick={() => setSheetExpanded(!sheetExpanded)}><span/><span className="sr-only">{sheetExpanded ? 'Collapse parking panel' : 'Expand parking panel'}</span></button>
+        <div className="side-content">
+          <div className="section-heading"><div><h1>Find parking</h1></div><span className="heading-icon"><Icon kind="map"/></span></div>
+          <div className="mode-switch" aria-label="Data mode">
+            <button aria-pressed={!demo} className={!demo ? 'active' : ''} onClick={() => changeMode('real')}>Real data</button>
+            <button aria-pressed={demo} className={demo ? 'active' : ''} onClick={() => changeMode('demo')}>Demo</button>
+          </div>
+          <p className="mode-copy">{demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : 'Explore parking facilities mapped by OpenStreetMap. Current availability is not yet monitored.'}</p>
+          {selected && selected.mode === mode && <Detail parking={selected} close={() => choose(null)}/>}
+          <div className="section-heading subheading"><h2><Icon kind="layers"/> Map layers</h2></div>
+          <div className="layer-list">
+            <LayerToggle label="Parking discovery" description={demo ? 'Simulated spaces' : 'Mapped infrastructure'} enabled={layers.discovery} onChange={() => toggleLayer('discovery')}/>
+            <LayerToggle label="Parking availability" description={demo ? 'Simulated last-known states' : 'No verified observations'} enabled={layers.availability} onChange={() => toggleLayer('availability')}/>
+            <LayerToggle label="Observation coverage" description={demo ? 'Illustrative footprint' : 'No monitored areas'} enabled={layers.coverage} onChange={() => toggleLayer('coverage')}/>
+          </div>
+          <section className="coverage-card">
+            <div className="coverage-heading"><span className="coverage-symbol"><span/></span><span>{demo ? 'Synthetic coverage' : 'No availability coverage'}</span></div>
+            <p>{demo ? 'The outlined area is fictional. All colored markers represent a fixed simulated past observation.' : 'Grey areas have no verified availability observations. A mapped facility does not imply a free space.'}</p>
+          </section>
+          <div className="section-heading subheading result-heading"><h2>{demo ? 'Simulated spaces' : 'Mapped facilities'}</h2><span className="count">{sourceAvailable ? count : '—'} in view</span></div>
+          <div className="results">
+            {!sourceAvailable ? <p className="empty-state">{mapState === 'unavailable' ? 'Map unavailable. Retry to load parking data.' : 'Loading map data…'}</p> :
+              !(layers.discovery || (demo && layers.availability)) ? <p className="empty-state">Turn on the relevant map layer to see results.</p> :
+              !demo && viewport.zoom < DISCOVERY_MIN_ZOOM ? <p className="empty-state">Zoom in to street level to see mapped facilities.</p> :
+              count === 0 ? <p className="empty-state">No {demo ? 'sample spaces' : 'mapped parking facilities'} visible in this view. {demo ? 'Return to the demo area or pan the map.' : 'This does not mean there is no parking.'}</p> :
+              listed.map(p => <button key={p.id} className={`result-row ${selected?.id === p.id ? 'selected' : ''}`} onClick={() => pickFromList(p)}>
+                <span className={`parking-icon ${p.status}`}>P</span><span className="result-text"><strong>{p.name}</strong><small>{demo ? observationLabel(p) : 'Availability unknown'}</small></span><Icon kind="chevron"/>
+              </button>)}
+          </div>
+          <footer className="panel-footer">Data source: {demo ? 'Synthetic scenario' : 'OpenStreetMap'}<br/>Never rely on this prototype while driving.</footer>
+        </div>
+      </aside>
+
+      <section className="map-area" aria-label="Parking map">
+        <MapView key={retry} ref={map} mode={mode} layers={layers} selected={selected} onSelect={choose} onVisible={setVisible} onViewport={setViewport} onState={setMapState}/>
+        <div className="map-topline">
+          <div className="map-chip"><span className="dot unknown"/>{demo ? 'DEMO · SYNTHETIC DATA' : 'AVAILABILITY UNKNOWN'}</div>
+          <div className="map-location"><Icon kind="pin"/><span>{coordinatesText(viewport.center)}</span></div>
+        </div>
+        <div className="map-controls">
+          <button aria-label="Use my location" title="Use my location" onClick={locate} disabled={locating}><Icon kind="target"/></button>
+          <div className="zoom-group"><button title="Zoom in" aria-label="Zoom in" onClick={() => map.current?.zoom(1)}><Icon kind="plus"/></button><button title="Zoom out" aria-label="Zoom out" onClick={() => map.current?.zoom(-1)}><Icon kind="minus"/></button></div>
+          <button title={demo ? 'Return to demo area' : 'Reset map view'} aria-label={demo ? 'Return to demo area' : 'Reset map view'} onClick={() => map.current?.reset()}><Icon kind="reset"/></button>
+        </div>
+        {geoMessage && <div className="geo-message" role="status">{geoMessage}<button aria-label="Dismiss location message" onClick={() => setGeoMessage('')}><Icon kind="close"/></button></div>}
+        {mapState === 'loading' && <div className="map-notice" role="status"><span className="spinner"/> Loading the map…</div>}
+        {mapState === 'unavailable' && <div className="map-notice error"><div><strong>Map not available</strong><p>Check your connection and try again.</p></div><button onClick={() => { setMapState('loading'); setVisible([]); setSelected(null); setRetry(r => r+1) }}>Retry</button></div>}
+        {mapState === 'degraded' && <div className="map-warning" role="status">Some map content could not load. <button onClick={() => { setMapState('loading'); setVisible([]); setSelected(null); setRetry(r => r+1) }}>Retry</button></div>}
+        <div className="legend">
+          <p className="legend-title">{demo ? 'Simulated last-known state' : 'Parking map legend'}</p>
+          {demo ? <div className="legend-items"><span><i className="dot free"/>Was free</span><span><i className="dot occupied"/>Was occupied</span><span><i className="dot unknown"/>Unknown</span><span><i className="outline-dot"/>Demo coverage</span></div> : <div className="legend-items"><span><i className="mini-p">P</i>Mapped parking</span><span><i className="dot unknown"/>No availability data</span></div>}
+          {demo && <button className="demo-return" onClick={() => map.current?.reset()}>Return to sample area <Icon kind="arrow"/></button>}
+        </div>
+      </section>
+    </section>
+    {about && <div className="dialog-backdrop" onClick={() => setAbout(false)}><section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title" onClick={e => e.stopPropagation()}>
+      <div className="detail-top"><span className="wordmark">parque.</span><button className="icon-button" aria-label="Close about" onClick={() => setAbout(false)}><Icon kind="close"/></button></div>
+      <h2 id="about-title">About parque</h2><p>Version 0.1.0 — map foundation. Parking discovery is independent of availability observations.</p>
+      <p>Real mode shows map data, not camera or computer vision results. Demo mode uses fabricated coordinates and observations strictly for UI testing. No current availability is asserted.</p>
+      <p>Location is requested only on demand and is not stored by parque. Map tiles are provided by OpenFreeMap; map requests go to that provider. Online connection required.</p>
+      <p><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors / ODbL</a></p>
+      <button className="dialog-button" onClick={() => setAbout(false)}>Close</button>
+    </section></div>}
+  </main>
+}
