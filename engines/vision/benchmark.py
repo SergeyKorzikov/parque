@@ -10,7 +10,7 @@ import cnn
 import vision
 
 
-def fit(factory, train, test, labels):
+def fit(factory, train, test, labels, save=None):
     torch.manual_seed(42)
     model = factory(weights=None, num_classes=2).to(memory_format=torch.channels_last)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001)
@@ -25,6 +25,8 @@ def fit(factory, train, test, labels):
             loss.backward()
             optimizer.step()
         print(factory.__name__, epoch+1, file=sys.stderr, flush=True)
+    if save:
+        torch.save(model.state_dict(), save)
     model.eval()
     with torch.inference_mode():
         return torch.cat([model(x.expand(-1, 3, -1, -1)).softmax(1)[:, 1]
