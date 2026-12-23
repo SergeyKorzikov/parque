@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SergeyKorzikov/parque/blob/main/schemas/parking-observation.schema.json",
+  "title": "Parking availability observation (proposed interchange, v1)",
+  "type": "object",
+  "required": ["parkingId", "coordinates", "status", "mode", "sourceId", "observedAt", "acquiredAt", "processedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "parkingId": {"type": "string", "minLength": 1},
+    "coordinates": {"type": "array", "prefixItems": [{"type": "number", "minimum": -180, "maximum": 180}, {"type": "number", "minimum": -90, "maximum": 90}], "minItems": 2, "maxItems": 2},
+    "status": {"enum": ["free", "occupied", "unknown"]},
+    "mode": {"enum": ["real", "demo"]},
+    "sourceId": {"type": "string", "minLength": 1},
+    "sourceUrl": {"type": ["string", "null"], "format": "uri"},
+    "observedAt": {"type": ["string", "null"], "format": "date-time", "description": "Actual sensing time, not download or processing time."},
+    "acquiredAt": {"type": ["string", "null"], "format": "date-time"},
+    "processedAt": {"type": ["string", "null"], "format": "date-time"},
+    "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Validated classification confidence, not probability of current or future vacancy."},
+    "modelVersion": {"type": ["string", "null"]},
+    "qualityNotes": {"type": "string"}
+  },
+  "allOf": [{
+    "if": {"properties": {"observedAt": {"type": "null"}}},
+    "then": {"properties": {"status": {"const": "unknown"}}}
+  }]
+}
