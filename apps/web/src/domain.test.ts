@@ -49,7 +49,7 @@ test('reject future, invalid, unmapped and motorcycle-only counts',()=>{
   assert.throws(()=>parseHdb(source('07:59:00'),{},now))
 })
 
-import { agree, fresh } from './row.ts'
+import { fresh } from './row.ts'
 test('row reading expires and future or missing camera times fail closed',()=>{
   assert.ok(fresh(10001,100000))
   assert.ok(!fresh(10000,100000))
@@ -57,7 +57,7 @@ test('row reading expires and future or missing camera times fail closed',()=>{
   assert.ok(!fresh(104000,100000))
 })
 test('a single frame cannot mark a position occupied',()=>{
-  assert.deepEqual(agree([true,true,false],[true,false,true]),[true,false,false,false,false,false,false,false])
+  assert.deepEqual(consensus(['occupied','occupied','unknown'],['occupied','unknown','occupied'],[]),['occupied','unknown','unknown'])
 })
 
 import { readFileSync } from 'node:fs'
@@ -68,5 +68,28 @@ test('quantized row model matches PyTorch reference predictions',()=>{
   for(const [i,expected] of reference.entries()){
     const score=net(Float32Array.from({length:1600},(_,j)=>j*(i+1)*7%113))
     assert.ok(Math.abs(score-expected)<.001)
+  }
+})
+
+import { consensus,profiles,state } from './views.ts'
+import { cameraMinute } from './clock.ts'
+test('a low score is insufficient for a free bay',()=>{
+  const ref=Array.from({length:100},(_,i)=>i)
+  const slot={point:[37,55] as [number,number],designated:true,emptyReference:ref}
+  assert.equal(state(.01,4,9,ref),'unknown')
+  assert.equal(state(.01,4,9,ref,{...slot,designated:false}),'unknown')
+  assert.equal(state(.01,4,9,ref.map(x=>99-x),slot),'unknown')
+  assert.equal(state(.01,4,9,ref,slot),'free')
+  assert.deepEqual(consensus(['free'],['free'],[]),['unknown'])
+  assert.deepEqual(consensus(['free'],['free'],['free']),['free'])
+  assert.deepEqual(consensus(['unknown'],['free'],['free']),['unknown'])
+})
+test('reject uniform views, illegible clocks and duplicate profiles',()=>{
+  assert.equal(state(.99,0,8,[]),'unknown')
+  assert.ok(Number.isNaN(cameraMinute(new Uint8Array(302*24),Date.now())))
+  assert.equal(new Set(profiles.map(p=>p.fingerprint)).size,profiles.length)
+  for(const p of profiles){
+    assert.equal(p.alignment.length,15)
+    for(const [x,y,w,h] of p.boxes)assert.ok(x>=w/2&&x+w/2<=p.width&&y>=h/2&&y+h/2<=p.height)
   }
 })

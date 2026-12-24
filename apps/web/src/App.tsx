@@ -1,4 +1,5 @@
-import {area,useRow,matchesCamera} from './useRow'
+import {useRow,identify} from './useRow'
+import {profiles} from './views'
 import {Moscow} from './Moscow'
 import {useHdb} from './useHdb'
 import {label} from './hdb'
@@ -67,16 +68,36 @@ export function App() {
   const panel = useRef<HTMLElement>(null)
   const demo = mode === 'demo'
   const sg=singapore && !demo
-  const [source,setSource]=useState(()=>new URLSearchParams(location.hash.slice(1)).get('camera')||'')
+  const [sources,setSources]=useState<Record<string,string>>({})
   const [connect,setConnect]=useState(false)
   const [error,setError]=useState(false)
-  const connected=!!source&&!demo&&!sg
-  const {reading,status}=useRow(connected?source:'')
+  const sourceFor=(id:string)=>!demo&&!sg?sources[id]||'':''
+  const salary=useRow(sourceFor('salaryevo'),profiles[0])
+  const green=useRow(sourceFor('green'),profiles[1])
+  const bay=useRow(sourceFor('bay'),profiles[2])
+  const live=ReactMemo(()=>[salary,green,bay].filter(r=>sourceFor(r.profile.id)),
+    [sources,sg,demo,salary.reading,green.reading,bay.reading,salary.status,green.status,bay.status])
+  const connected=live.length>0
   useEffect(()=>{
-    if(connected)map.current?.fly(area,14)
-  },[connected])
+    let active=true
+    const args=new URLSearchParams(location.hash.slice(1))
+    void Promise.all(args.getAll('camera').slice(0,3).map(async url=>{
+      const p=await identify(url)
+      return p?[p.id,url]:null
+    })).then(values=>{
+      if(!active||!values.length||location.hash.slice(1).split('=')[0]!=='camera')return
+      setSources(Object.fromEntries(values.filter(v=>v!==null)))
+      setError(values.includes(null))
+      if(values.includes(null))setConnect(true)
+    })
+    return ()=>{active=false}
+  },[])
+  useEffect(()=>{
+    if(live.length>1)map.current?.fly([37.55,55.712],8.65)
+    else if(live.length)map.current?.fly(live[0].profile.area,14)
+  },[live.length])
   function disconnect(){
-    setSource('')
+    setSources({})
     setConnect(false)
     setError(false)
     history.replaceState(null,'','#moscow')
@@ -149,25 +170,29 @@ export function App() {
             <button aria-pressed={!demo&&!sg} className={!demo&&!sg ? 'active' : ''} onClick={() => city(false)}>Moscow</button>
             <button aria-pressed={sg} className={sg?'active':''} onClick={()=>city(true)}>Singapore</button>
           </div>
-          <p className="mode-copy"> {sg ? 'HDB car parks · '+message+'. Checks every minute while visible. Grey means no recent count.' : demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : connected ? 'Camera estimate for one row. The area label hides at street level. Red means likely occupied.' : 'Find nearby parking or look up a Park & Ride zone. Grey markers show locations with unknown availability.'}</p>
+          <p className="mode-copy"> {sg ? 'HDB car parks · '+message+'. Checks every minute while visible. Grey means no recent count.' : demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : connected ? 'Camera estimates by area. Red indicates a likely vehicle. Grey means unknown. Area labels hide at street level.' : 'Find nearby parking or look up a Park & Ride zone. Grey markers show locations with unknown availability.'}</p>
           {!sg&&!demo&&<div className="street">
-            {connected?<section aria-label="Salaryevo Park">
-              <button className="street-link" onClick={()=>map.current?.fly(area,14)}>Salaryevo Park ↗</button>
+            {live.map(({profile,reading,status})=><section key={profile.id} aria-label={profile.name}>
+              <button className="street-link" onClick={()=>map.current?.fly(profile.area,14)}>{profile.name} ↗</button>
               <div aria-live="polite">{reading?
-                <>{reading.hits.filter(Boolean).length} of 8 positions appear occupied · {new Date(reading.time).toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow'})} MSK</>:status}</div>
-              <p>One row · Approximate area · Grey means unknown. Updates about once a minute while visible. Video goes directly to your browser.</p>
-              <button className="street-link" onClick={disconnect}>Disconnect camera</button>
-            </section>:connect?<form onSubmit={async e=>{
+                <>{reading.states.filter(s=>s==='occupied').length} of {profile.boxes.length} positions appear occupied · {new Date(reading.time).toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'})} MSK</>:status}</div>
+            </section>)}
+            {connected&&<>
+              <p>Approximate areas · Vehicles may be outside marked bays. Updates about once a minute while visible.</p>
+              <button className="street-link" onClick={disconnect}>Disconnect {live.length>1?'cameras':'camera'}</button>
+            </>}
+            {live.length<profiles.length&&(connect?<form onSubmit={async e=>{
               e.preventDefault()
               const value=String(new FormData(e.currentTarget).get('url')).trim()
-              if(await matchesCamera(value)){setSource(value);setConnect(false);setError(false)}
+              const profile=await identify(value)
+              if(profile){setSources(old=>({...old,[profile.id]:value}));setConnect(false);setError(false)}
               else setError(true)
             }}>
-              <label>Salaryevo Park · Camera 2<input className="dest" name="url" type="url" placeholder="https://…/playlist.m3u8" required/></label>
+              <label>Salaryevo Park · Green Park · City Bay<input className="dest" name="url" type="url" placeholder="https://…/playlist.m3u8" required/></label>
               <p>Use a permitted stream. Your browser connects directly and processes video on this device.</p>
               {error&&<p role="alert">This view has no matching parking layout.</p>}
-              <button className="street-link">Connect</button> <button type="button" className="street-link" onClick={disconnect}>Cancel</button>
-            </form>:<button className="street-link" onClick={()=>setConnect(true)}>Connect a parking camera</button>}
+              <button className="street-link">Connect</button> <button type="button" className="street-link" onClick={()=>{setConnect(false);setError(false)}}>Cancel</button>
+            </form>:<button className="street-link" onClick={()=>setConnect(true)}>Connect a parking camera</button>)}
           </div>}
           {!demo&&!sg&&<button className="dest" onClick={()=>setDiscovery(0)}>Park &amp; Ride · Satellite view</button>}
           {!demo&&!sg&&<select aria-label="Moscow destinations" className="dest" value="" onChange={e=>{
@@ -199,10 +224,10 @@ export function App() {
         </div>
       </aside>
 
-      <section className="map-area" aria-label="Parking map">
-        <MapView row={reading} connected={connected} key={retry+mode} sg={sg} stations={stations} ref={map} mode={mode} layers={layers} selected={current??null} onSelect={choose} onVisible={setVisible} onViewport={setViewport} onState={setMapState}/>
+      <section className={connected?"map-area with-rows":"map-area"} aria-label="Parking map">
+        <MapView live={live} key={retry+mode} sg={sg} stations={stations} ref={map} mode={mode} layers={layers} selected={current??null} onSelect={choose} onVisible={setVisible} onViewport={setViewport} onState={setMapState}/>
         <div className="map-topline">
-          <div className="map-chip"><span className="dot unknown"/>{sg?'SINGAPORE · HDB':demo ? 'DEMO · SYNTHETIC DATA' : connected?'SALARYEVO · CAMERA':'AVAILABILITY UNKNOWN'}</div>
+          <div className="map-chip"><span className="dot unknown"/>{sg?'SINGAPORE · HDB':demo ? 'DEMO · SYNTHETIC DATA' : connected?'MOSCOW · CAMERAS':'AVAILABILITY UNKNOWN'}</div>
           <div className="map-location"><Icon kind="pin"/><span>{coordinatesText(viewport.center)}</span></div>
         </div>
         <div className="map-controls">

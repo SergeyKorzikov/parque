@@ -1,0 +1,43 @@
+import type {Coordinates} from './domain'
+export type Box=[number,number,number,number]
+export type State='occupied'|'free'|'unknown'
+export type Slot={point:Coordinates;designated:boolean;emptyReference:number[]}
+export type Profile={
+  id:string; name:string; area:Coordinates; fingerprint:string; width:number; height:number
+  boxes:Box[]; alignment:number[]; minEdge:number; slots?:Slot[]
+}
+export const profiles:Profile[]=[
+  {id:'salaryevo',name:'Salaryevo Park',area:[37.417,55.612],width:1920,height:1080,
+    fingerprint:'5a5e66f0a7b1aed06081fa2442215d3f24fac05ced3f740932597c1dce3fa57a',
+    boxes:[[1451,910,50,27],[1484,883,28,16],[1493,873,44,19],[1507,864,37,20],[1522,852,38,22],[1537,843,35,18],[1550,833,34,19],[1566,817,41,27]],
+    alignment:[89,119,125,133,112,61,59,70,78,90,76,61,85,154,121],minEdge:18},
+  {id:'green',name:'Green Park',area:[37.624,55.853],width:1280,height:720,
+    fingerprint:'f3cb1fa1042e6c796e63203c799b6efe05088756ad818f635aeeb335c181241b',
+    boxes:[[296,616,53,37],[347,600,49,36],[392,582,50,32],[435,567,44,26]],
+    alignment:[56,54,67,55,57,119,133,88,93,75,66,102,96,58,118],minEdge:11},
+  {id:'bay',name:'City Bay',area:[37.39944,55.83111],width:1920,height:1080,
+    fingerprint:'d4b0367fa4125508092886ec9308f4ecdf966eac0d30eef6793de5a9f1347945',
+    boxes:[[950,1040,92,58],[1118,1029,85,44],[1186,1000,101,44],[1287,984,99,55],[1393,959,46,39]],
+    alignment:[93,109,93,94,94,125,138,106,101,109,96,104,95,109,131],minEdge:5}
+]
+export function correlation(a:number[],b:number[]){
+  if(a.length!==b.length||!a.length)return 0
+  const avg=(v:number[])=>v.reduce((x,y)=>x+y,0)/v.length
+  const x=avg(a),y=avg(b)
+  let xy=0,xx=0,yy=0
+  for(let i=0;i<a.length;i++){
+    xy+=(a[i]-x)*(b[i]-y)
+    xx+=(a[i]-x)**2
+    yy+=(b[i]-y)**2
+  }
+  return xx*yy>0 ? xy/Math.sqrt(xx*yy):0
+}
+export function state(score:number,edge:number,minEdge:number,texture:number[],slot?:Slot):State{
+  if(score>=.95 && edge>=minEdge)return 'occupied'
+  if(score<=.05 && edge>2 && slot?.designated && texture.length===100 &&
+     correlation(texture,slot.emptyReference)>.93)return 'free'
+  return 'unknown'
+}
+export function consensus(first:State[],last:State[],previous:State[]):State[]{
+  return last.map((s,i)=>s!==first[i]||s==='free'&&previous[i]!=='free'?'unknown':s)
+}

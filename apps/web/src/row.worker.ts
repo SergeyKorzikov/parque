@@ -1,37 +1,46 @@
-import {classifier,centers} from './row'
-const model=fetch(new URL('./row-v1.json',new URL('../',self.location.href))).then(r=>r.json()).then(classifier)
+import {classifier} from './row'
+import {profiles,state,correlation} from './views'
+import {cameraMinute} from './clock'
+const model=fetch(new URL('../row-v1.json',self.location.href)).then(r=>r.json()).then(classifier)
 const canvas=new OffscreenCanvas(40,40)
 const ctx=canvas.getContext('2d',{willReadFrequently:true})!
-function gray(){
-  const bytes=ctx.getImageData(0,0,40,40).data
-  return Float32Array.from({length:1600},(_,i)=>.299*bytes[4*i]+.587*bytes[4*i+1]+.114*bytes[4*i+2])
+function gray(w=40,h=40){
+  const bytes=ctx.getImageData(0,0,w,h).data
+  return Float32Array.from({length:w*h},(_,i)=>.299*bytes[4*i]+.587*bytes[4*i+1]+.114*bytes[4*i+2])
 }
-// The illuminated street runs diagonally between two darker building fronts.
-function aligned(frame:ImageBitmap){
-  ctx.drawImage(frame,1210,590,640,360,0,0,40,40)
-  const a=gray()
-  let street=0, edge=0
-  for(let y=0;y<40;y++){
-    const x=Math.round(31-y*.49)
-    for(let j=-3;j<=3;j++){
-      street+=a[y*40+x+j]
-      edge+=a[y*40+4+j]+a[y*40+36+j]
-    }
+function blocks(a:Float32Array,width:number,step:number){
+  const out:number[]=[]
+  for(let i=0;i<a.length;i++){
+    const k=Math.floor(i/(width*step))*width/step+Math.floor(i%width/step)
+    out[k]=(out[k]||0)+a[i]/(step*step)
   }
-  return street/280>edge/560+24
+  return out
 }
-self.onmessage=async ({data:frame}:{data:ImageBitmap})=>{
+self.onmessage=async ({data:{frame,id}}:{data:{frame:ImageBitmap;id:string}})=>{
   try{
-    if(frame.width!==1920||frame.height!==1080||!aligned(frame))throw Error()
+    const view=profiles.find(p=>p.id===id)!
+    if(frame.width!==view.width||frame.height!==view.height)throw Error()
+    let minute=NaN
+    if(id==='bay'){
+      canvas.width=302;canvas.height=24
+      ctx.drawImage(frame,250,1053,302,24,0,0,302,24)
+      minute=cameraMinute(Uint8Array.from(gray(302,24)),Date.now())
+      if(!Number.isFinite(minute))throw Error()
+    }
+    canvas.width=200;canvas.height=120
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(frame,0,0,200,120)
+    if(correlation(blocks(gray(200,120),200,40),view.alignment)<.78)throw Error()
+    canvas.width=40;canvas.height=40
     const score=await model
-    const hits=centers.map(([x,y])=>{
-      ctx.drawImage(frame,1325+x-22,594+y-9,44,19,0,0,40,40)
+    const states=view.boxes.map(([x,y,w,h],i)=>{
+      ctx.drawImage(frame,x-(w>>1),y-(h>>1),w,h,0,0,40,40)
       const a=gray()
       let edge=0
       for(let j=80;j<a.length;j++)edge+=Math.abs(a[j]-a[j-80])
-      return edge/1520>18 && score(a)>=.95
+      return state(score(a),edge/1520,view.minEdge,blocks(a,40,4),view.slots?.[i])
     })
-    self.postMessage(hits)
+    self.postMessage({states,minute})
   }catch{ self.postMessage(null) }
   finally{frame.close()}
 }
