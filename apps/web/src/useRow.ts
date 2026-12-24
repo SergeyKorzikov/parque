@@ -71,7 +71,7 @@ export function useRow(source:string,profile:Profile):Live {
         worker.onmessage=({data})=>{
           if(done)return
           if(!data){finish();return}
-          if(profile.id==='bay')time=data.minute
+          if(profile.id==='bay'||profile.id==='metropolia')time=data.minute
           if(!fresh(time,Date.now())||(first&&time<first.time)){finish();return}
           const states:State[]=data.states
           if(!first){

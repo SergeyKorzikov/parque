@@ -27,3 +27,12 @@ class CatalogTest(unittest.TestCase):
             (path/'results.json').write_text(json.dumps([dict(key=key,status='decoded',timestamp=False)]))
             (path/(key+'.jpg')).write_bytes(b'same')
             self.assertEqual(len(merge([path,path])[key]['frames']),1)
+
+class MoscowTest(unittest.TestCase):
+    def test_only_advertised_links(self):
+        from moscow_catalog import parse,OKO
+        links,feeds=parse(OKO,'''<a href="/moskva-test/">view</a><iframe src="https://example.org/"></iframe>
+            <video src="https://rtsp2.videocam.online/demo/playlist.m3u8"></video>
+            <video src="https://rtsp2.videocam.online/demo/playlist.m3u8?token=secret"></video>''')
+        self.assertEqual(links,{'https://www.webcam-oko.ru/moskva-test/'})
+        self.assertEqual(feeds,{'https://rtsp2.videocam.online/demo/playlist.m3u8'})

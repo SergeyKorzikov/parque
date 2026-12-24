@@ -7,6 +7,11 @@ export type Profile={
   boxes:Box[]; alignment:number[]; minEdge:number; slots?:Slot[]
 }
 export const profiles:Profile[]=[
+  {id:'metropolia',name:'Metropolia',area:[37.69207,55.72056],width:1920,height:1080,
+    fingerprint:'761db173f7f920c3e11590913fa9875cf91a8f26f479415ab63cc5c1966c4209',
+    boxes:[[797,1054,38,31],[841,1011,33,32],[866,979,27,29],[886,944,26,24],
+      [907,773,15,14],[921,755,19,20],[941,730,19,17]],
+    alignment:[78,74,76,84,74,52,65,83,83,47,58,114,102,62,41],minEdge:10},
   {id:'salaryevo',name:'Salaryevo Park',area:[37.417,55.612],width:1920,height:1080,
     fingerprint:'5a5e66f0a7b1aed06081fa2442215d3f24fac05ced3f740932597c1dce3fa57a',
     boxes:[[1451,910,50,27],[1484,883,28,16],[1493,873,44,19],[1507,864,37,20],[1522,852,38,22],[1537,843,35,18],[1550,833,34,19],[1566,817,41,27]],
