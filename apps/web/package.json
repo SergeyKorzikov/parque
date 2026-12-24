@@ -1,9 +1,11 @@
 {
   "name": "@parque/web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=22.12"},
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
@@ -11,6 +13,17 @@
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test src/domain.test.ts"
   },
-  "dependencies": {"maplibre-gl": "6.23.1", "react": "19.3.1", "react-dom": "19.3.1"},
-  "devDependencies": {"@types/geojson": "^7946.0.16", "@types/node": "^24.0.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "typescript": "^5.9.3", "vite": "8.4.5"}
+  "dependencies": {
+    "maplibre-gl": "6.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.9.3",
+    "vite": "8.4.5"
+  }
 }
