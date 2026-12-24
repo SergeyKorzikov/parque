@@ -1,3 +1,4 @@
+import {Moscow} from './Moscow'
 import {Vision} from './Vision'
 import {useHdb} from './useHdb'
 import {label} from './hdb'
@@ -59,6 +60,7 @@ export function App() {
   const [retry, setRetry] = useState(0)
   const [geoMessage, setGeoMessage] = useState('')
   const [locating, setLocating] = useState(false)
+  const [discovery,setDiscovery]=useState<number|null>(()=>location.hash==="#cameras"?1:location.hash==="#parking"?0:location.hash==="#satellite"?2:null)
   const [vision,showVision]=useState(false)
   const [about, setAbout] = useState(false)
   const [sheetExpanded, setSheetExpanded] = useState(false)
@@ -123,7 +125,7 @@ export function App() {
     <header className="topbar">
       <a className="wordmark" href="./" aria-label="parque home">parque<span>.</span></a>
       <div className="header-caption"><span className="header-divider"/>Parking discovery</div>
-      <div className="header-right"><button className="about-button" onClick={()=>showVision(true)}>Vision</button><span className="version">v0.2.0</span><button className="about-button" onClick={() => setAbout(true)}><Icon kind="info"/><span>About</span></button></div>
+      <div className="header-right"><button className="about-button" onClick={()=>showVision(true)}>Vision</button><span className="version">v0.3.0</span><button className="about-button" onClick={() => setAbout(true)}><Icon kind="info"/><span>About</span></button></div>
     </header>
 
     <section className="workspace">
@@ -137,6 +139,7 @@ export function App() {
             <button aria-pressed={demo} className={demo ? 'active' : ''} onClick={() => changeMode('demo')}>Demo</button>
           </div>
           <p className="mode-copy"> {sg ? 'HDB car parks · '+message+'. Checks every minute while visible. Grey means no recent count.' : demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : 'Explore parking facilities mapped by OpenStreetMap. Current availability is not yet monitored.'}</p>
+          {!demo&&!sg&&<button className="dest" onClick={()=>setDiscovery(0)}>Park &amp; Ride · Cameras · Satellite ↗</button>}
           {!demo&&!sg&&<select aria-label="Moscow destinations" className="dest" value="" onChange={e=>{
             const [lng,lat]=e.target.value.split(',').map(Number)
             choose(null);map.current?.fly([lng,lat],16)
@@ -188,10 +191,11 @@ export function App() {
         </div>
       </section>
     </section>
+    {discovery!==null && <Moscow initial={discovery} close={()=>{setDiscovery(null);history.replaceState(null,"","#moscow")}}/>}
     {vision && <div className="dialog-backdrop" onClick={()=>showVision(false)}><section className="about-dialog" role="dialog" aria-label="Vision lab" onClick={e=>e.stopPropagation()}><div className="detail-top"><strong>Vision lab</strong><button aria-label="Close vision" className="icon-button" onClick={()=>showVision(false)}><Icon kind="close"/></button></div><Vision/></section></div>}
     {about && <div className="dialog-backdrop" onClick={() => setAbout(false)}><section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title" onClick={e => e.stopPropagation()}>
       <div className="detail-top"><span className="wordmark">parque.</span><button className="icon-button" aria-label="Close about" onClick={() => setAbout(false)}><Icon kind="close"/></button></div>
-      <h2 id="about-title">About parque</h2><p>Version 0.2.0 — map foundation. Parking discovery is independent of availability observations.</p>
+      <h2 id="about-title">About parque</h2><p>Version 0.3.0 — map foundation. Parking discovery is independent of availability observations.</p>
       <p>Moscow shows mapped infrastructure. Singapore shows HDB facility counts. Demo mode uses fabricated coordinates and observations strictly for UI testing. Counts may change before arrival.</p>
       <p>Historical vision test · Brazil, PKLot 50. ExtraTrees classified 87.30% of 7,250 labelled regions correctly. These results are separate from map counts.</p>
       <p>Singapore · Housing &amp; Development Board via data.gov.sg · <a href="https://data.gov.sg/datasets/d_23f946fa557947f93a8043bbef41dd09/view">Carpark Information</a> · <a href="https://data.gov.sg/datasets/d_ca933a644e55d34fe21f28b8052fac63/view">Availability</a> · <a href="https://data.gov.sg/open-data-licence">Open Data Licence</a></p>
