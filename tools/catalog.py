@@ -1,0 +1,101 @@
+"""Sample published outdoor HLS links from curated catalogs. Never probe devices."""
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urljoin,urlsplit
+from pathlib import Path
+from hashlib import sha256
+import argparse,json,re,subprocess,time
+import requests
+from bs4 import BeautifulSoup
+import cv2 as cv
+import numpy as np
+
+PAGES=['https://camrealtime.ru/'+p+'/' for p in ('moskva','kamery-goroda-moskva-onlajn','interesnye-kamery-goroda-moskva-onlajn','zhilye-kompleksy-moskvy-kamery-onlajn')]
+INDEX='https://youwebcams.org/location/moskva/'
+HOSTS=set('camrealtime.ru youwebcams.org rtsp2.videocam.online hls-pik.cdnvideo.ru cam.skistat.ru cameras.inetcom.ru stream3.exdesign.ru cam.indikom.ru 20.rxmx.ru 18.rxmx.ru 28.rxmx.ru 15.rxmx.ru www.intek-m.ru hls-spb03.timetechnology.ru'.split())
+def allowed(url):
+    u=urlsplit(url)
+    return u.scheme=='https' and u.hostname in HOSTS and not u.username and not u.password and (u.port in (None,443) or (u.hostname=='hls-spb03.timetechnology.ru' and u.port==8080))
+
+def read(url,limit=2000000):
+    if not allowed(url):raise ValueError('unreviewed provider')
+    with requests.get(url,timeout=(6,15),stream=True,allow_redirects=False) as r:
+        r.raise_for_status()
+        if r.is_redirect:raise ValueError('redirect')
+        data=bytearray()
+        for block in r.iter_content(65536):
+            data.extend(block)
+            if len(data)>limit:raise ValueError('size limit')
+        return bytes(data),r.headers.get('Access-Control-Allow-Origin')=='*'
+
+def page(url):
+    try:
+        data=read(url)[0].decode('utf8','replace').replace('\\/','/')
+        return list(dict.fromkeys(re.findall(r"""https://[^"'<>\s]+?\.m3u8(?=["'\s<])""",data)))
+    except Exception:return None
+
+def discover():
+    urls=PAGES.copy()
+    try:
+        s=BeautifulSoup(read(INDEX)[0],'html.parser')
+        urls+=list(dict.fromkeys(t['href'] for t in s.select('a[href]')
+                     if re.fullmatch('https://youwebcams.org/moskva/'+r'[^/]+/',t['href']) and 'page' not in t['href']))[:100]
+    except Exception:pass
+    found={}
+    failures=0
+    with ThreadPoolExecutor(3) as pool:
+        for url,feeds in zip(urls,pool.map(page,urls)):
+            if feeds is None:failures+=1
+            for link in feeds or []:found.setdefault(link,url)
+    print(json.dumps(dict(pages=len(urls),failed=failures,links=len(found))),flush=True)
+    return found
+
+def sample(url):
+    result=dict(key=sha256(url.encode()).hexdigest(),status='provider-review',cors=True)
+    if not allowed(url):return result,None
+    try:
+        for _ in range(3):
+            raw,cors=read(url)
+            result['cors'] &= cors
+            body=raw.decode('utf8')
+            if not body.strip().startswith('#EXTM3U') or '#EXT-X-KEY' in body or '#EXT-X-ENDLIST' in body:
+                result['status']='not-open-live';break
+            paths=[v.strip() for v in body.splitlines() if v and not v.startswith('#')]
+            if '#EXTINF' not in body:
+                url=urljoin(url,paths[0]);continue
+            result['timestamp']='#EXT-X-PROGRAM-DATE-TIME' in body
+            segment,cors=read(urljoin(url,paths[-2 if len(paths)>1 else -1]),10000000)
+            result['cors'] &= cors
+            out=subprocess.run(['ffmpeg','-v','quiet','-threads','1','-protocol_whitelist','pipe','-f','mpegts','-i','pipe:0','-frames:v','1','-f','image2pipe','-vcodec','png','pipe:1'],input=segment,stdout=subprocess.PIPE,timeout=15).stdout
+            if not out:break
+            image=cv.imdecode(np.frombuffer(out,np.uint8),cv.IMREAD_COLOR)
+            result.update(status='decoded',width=image.shape[1],height=image.shape[0],sampled=int(time.time()))
+            return result,image
+        else:result['status']='nested'
+        if result['status']=='provider-review':result['status']='decode-failed'
+    except requests.HTTPError as e:result['status']='http-'+str(e.response.status_code)
+    except Exception as e:result['status']=type(e).__name__
+    return result,None
+
+def audit(found,folder):
+    folder.mkdir(exist_ok=True,parents=True)
+    def check(url):
+        record,frame=sample(url)
+        record['page']=found[url]
+        if frame is not None:
+            cv.imwrite(str(folder/(record['key']+'.jpg')),frame,[cv.IMWRITE_JPEG_QUALITY,92])
+        print(record['key'][:8],record['status'],flush=True)
+        return record
+    with ThreadPoolExecutor(5) as pool:
+        records=list(pool.map(check,found))
+    (folder/'results.json').write_text(json.dumps(records,indent=2))
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser()
+    cli.add_argument('scratch',type=Path,help='private temporary directory outside the web root')
+    cli.add_argument('--save-urls',action='store_true',help='Save a private local list for review before use with collector.py')
+    args=cli.parse_args()
+    found=discover()
+    audit(found,args.scratch)
+    if args.save_urls:
+        with (args.scratch/'feeds.json').open('x') as output:
+            json.dump(list(found),output)

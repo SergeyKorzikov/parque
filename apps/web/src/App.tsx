@@ -1,4 +1,5 @@
-import {useRow,identify} from './useRow'
+import {type Live,identify} from './useRow'
+import {Camera,useCollector} from './registry'
 import {profiles} from './views'
 import {Moscow} from './Moscow'
 import {useHdb} from './useHdb'
@@ -71,17 +72,21 @@ export function App() {
   const [sources,setSources]=useState<Record<string,string>>({})
   const [connect,setConnect]=useState(false)
   const [error,setError]=useState(false)
-  const sourceFor=(id:string)=>!demo&&!sg?sources[id]||'':''
-  const salary=useRow(sourceFor('salaryevo'),profiles[0])
-  const green=useRow(sourceFor('green'),profiles[1])
-  const bay=useRow(sourceFor('bay'),profiles[2])
-  const live=ReactMemo(()=>[salary,green,bay].filter(r=>sourceFor(r.profile.id)),
-    [sources,sg,demo,salary.reading,green.reading,bay.reading,salary.status,green.status,bay.status])
+  const [local,setLocal]=useState(location.hostname==='127.0.0.1'&&location.hash==='#local')
+  const [results,setResults]=useState<Record<string,Live>>({})
+  const send=useCallback((row:Live)=>setResults(old=>({...old,[row.profile.id]:row})),[])
+  const remote=useCollector(local&&!demo&&!sg)
+  const live=ReactMemo(()=>demo||sg?[]:local?Object.values(remote):
+    profiles.filter(p=>sources[p.id]).map(profile=>{
+      const [x,y]=profile.area,b=viewport.bounds
+      if(b&&(x<b[0]||y<b[1]||x>b[2]||y>b[3]))return {profile,status:'Outside map view',reading:null}
+      return results[profile.id]??{profile,reading:null,status:'Checking camera…'}
+    }),[local,remote,results,sources,viewport,demo,sg])
   const connected=live.length>0
   useEffect(()=>{
     let active=true
     const args=new URLSearchParams(location.hash.slice(1))
-    void Promise.all(args.getAll('camera').slice(0,3).map(async url=>{
+    void Promise.all(args.getAll('camera').slice(0,profiles.length).map(async url=>{
       const p=await identify(url)
       return p?[p.id,url]:null
     })).then(values=>{
@@ -97,6 +102,8 @@ export function App() {
     else if(live.length)map.current?.fly(live[0].profile.area,14)
   },[live.length])
   function disconnect(){
+    setLocal(false)
+    setResults({})
     setSources({})
     setConnect(false)
     setError(false)
@@ -155,6 +162,8 @@ export function App() {
   const sourceAvailable = mapState === 'ready' || mapState === 'degraded'
 
   return <main className="app-shell">
+    {!local&&live.filter(r=>r.status!=='Outside map view').map(({profile})=>
+      <Camera key={profile.id} source={sources[profile.id]} profile={profile} send={send}/>)}
     <header className="topbar">
       <a className="wordmark" href="./" aria-label="parque home">parque<span>.</span></a>
       <div className="header-caption"><span className="header-divider"/>Parking map</div>
@@ -181,7 +190,8 @@ export function App() {
               <p>Approximate areas · Vehicles may be outside marked bays. Updates about once a minute while visible.</p>
               <button className="street-link" onClick={disconnect}>Disconnect {live.length>1?'cameras':'camera'}</button>
             </>}
-            {live.length<profiles.length&&(connect?<form onSubmit={async e=>{
+            {local&&!connected&&<p>Waiting for local camera data…</p>}
+            {!local&&live.length<profiles.length&&(connect?<form onSubmit={async e=>{
               e.preventDefault()
               const value=String(new FormData(e.currentTarget).get('url')).trim()
               const profile=await identify(value)
