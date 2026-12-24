@@ -1,3 +1,4 @@
+import {metropoliaMinute} from './metropolia'
 import {classifier} from './row'
 import {profiles,state,correlation} from './views'
 import {cameraMinute} from './clock'
@@ -21,6 +22,12 @@ self.onmessage=async ({data:{frame,id}}:{data:{frame:ImageBitmap;id:string}})=>{
     const view=profiles.find(p=>p.id===id)!
     if(frame.width!==view.width||frame.height!==view.height)throw Error()
     let minute=NaN
+    if(id==='metropolia'){
+      canvas.width=210;canvas.height=16
+      ctx.drawImage(frame,210,1055,210,16,0,0,210,16)
+      minute=metropoliaMinute(Uint8Array.from(gray(210,16)),Date.now())
+      if(!Number.isFinite(minute))throw Error()
+    }
     if(id==='bay'){
       canvas.width=302;canvas.height=24
       ctx.drawImage(frame,250,1053,302,24,0,0,302,24)

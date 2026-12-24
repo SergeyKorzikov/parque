@@ -93,3 +93,10 @@ test('reject uniform views, illegible clocks and duplicate profiles',()=>{
     for(const [x,y,w,h] of p.boxes)assert.ok(x>=w/2&&x+w/2<=p.width&&y>=h/2&&y+h/2<=p.height)
   }
 })
+
+import {metropoliaMinute} from './metropolia.ts'
+test('Metropolia rejects truncated, black and overexposed timestamps',()=>{
+  for(const img of [new Uint8Array(0),new Uint8Array(3360),new Uint8Array(3360).fill(255)]){
+    assert.ok(Number.isNaN(metropoliaMinute(img,Date.now())))
+  }
+})
