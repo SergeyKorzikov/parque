@@ -1,5 +1,4 @@
 import {Moscow} from './Moscow'
-import {Vision} from './Vision'
 import {useHdb} from './useHdb'
 import {label} from './hdb'
 import { useMemo as ReactMemo, useCallback, useEffect, useRef, useState } from 'react'
@@ -40,11 +39,11 @@ function Detail({ parking, close }: { parking: Parking; close: () => void }) {
     <p className={`status-text ${parking.status}`}><span className={`dot ${parking.status}`}/>{parking.counts?label(parking):observationLabel(parking)}{demo && parking.status !== 'unknown' ? ' · simulated' : ''}</p>
     <dl>
       <div><dt>Source</dt><dd>{parking.source}</dd></div>
-      <div><dt>{parking.counts?'HDB update':'Observation'}</dt><dd>{formatObservationTime(parking.counts?new Date(parking.counts.time).toISOString():parking.observedAt)}</dd></div>
+      {(parking.counts || demo) && <div><dt>{parking.counts?'HDB update':'Observation'}</dt><dd>{formatObservationTime(parking.counts?new Date(parking.counts.time).toISOString():parking.observedAt)}</dd></div>}
       <div><dt>Coordinates</dt><dd>{coordinatesText(parking.coordinates)}</dd></div>
-      <div><dt>Current availability</dt><dd>Unknown</dd></div>
+
     </dl>
-    <p className="note">{parking.counts?'Reported car spaces for this facility. No individual bay is identified.':demo ? 'Synthetic scenario. This is not a real parking space or model result.' : 'Map feature only. Access, capacity, prices, and current status have not been verified.'}</p>
+    <p className="note">{parking.counts?'Reported car spaces for this facility. No individual bay is identified.':demo ? 'Simulated space. Do not use for navigation.' : 'Check local signs for access and prices.'}</p>
     {parking.sourceUrl && <a className="source-link" href={parking.sourceUrl} target="_blank" rel="noreferrer">View original map <Icon kind="arrow"/></a>}
   </section>
 }
@@ -60,8 +59,7 @@ export function App() {
   const [retry, setRetry] = useState(0)
   const [geoMessage, setGeoMessage] = useState('')
   const [locating, setLocating] = useState(false)
-  const [discovery,setDiscovery]=useState<number|null>(()=>location.hash==="#cameras"?1:location.hash==="#parking"?0:location.hash==="#satellite"?2:null)
-  const [vision,showVision]=useState(false)
+  const [discovery,setDiscovery]=useState<number|null>(()=>location.hash==="#parking"?0:location.hash==="#satellite"?1:null)
   const [about, setAbout] = useState(false)
   const [sheetExpanded, setSheetExpanded] = useState(false)
   const map = useRef<MapHandle>(null)
@@ -75,7 +73,7 @@ export function App() {
     setGeoMessage('')
     setSingapore(next)
     history.replaceState(null,'',next?'#singapore':'#moscow')
-    changeMode('real')
+    setMode('real')
     setSelected(null)
     setLayers(INITIAL_LAYERS)
     setVisible([])
@@ -85,11 +83,14 @@ export function App() {
     if(panel.current) panel.current.scrollTop=0
   }
   useEffect(() => {
-    if (!about && !vision) return
-    const handle = (event: KeyboardEvent) => { if (event.key === 'Escape') {setAbout(false);showVision(false)} }
+    if (["#cameras", "#vision"].includes(location.hash)) history.replaceState(null, "", "#moscow")
+  }, [])
+  useEffect(() => {
+    if (!about) return
+    const handle = (event: KeyboardEvent) => { if (event.key === 'Escape') {setAbout(false)} }
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
-  }, [about,vision])
+  }, [about])
 
   const choose = useCallback((parking: Parking | null) => {
     setSelected(parking)
@@ -98,11 +99,6 @@ export function App() {
       if (panel.current) panel.current.scrollTop = 0
     }
   }, [])
-  const changeMode = (next: Mode) => {
-    if (next === mode) return
-    history.replaceState(null,'','#demo'); setMode(next); setMapState("loading"); setSelected(null); setVisible([]); setGeoMessage(''); setSheetExpanded(false)
-    setLayers(INITIAL_LAYERS)
-  }
   const toggleLayer = (layer: keyof Layers) => {
     setLayers(old => ({ ...old, [layer]: !old[layer] }))
     if (layer !== 'coverage') setSelected(null)
@@ -124,8 +120,8 @@ export function App() {
   return <main className="app-shell">
     <header className="topbar">
       <a className="wordmark" href="./" aria-label="parque home">parque<span>.</span></a>
-      <div className="header-caption"><span className="header-divider"/>Parking discovery</div>
-      <div className="header-right"><button className="about-button" onClick={()=>showVision(true)}>Vision</button><span className="version">v0.3.0</span><button className="about-button" onClick={() => setAbout(true)}><Icon kind="info"/><span>About</span></button></div>
+      <div className="header-caption"><span className="header-divider"/>Parking map</div>
+      <div className="header-right"><button className="about-button" aria-label="About parque" onClick={() => setAbout(true)}><Icon kind="info"/><span>About</span></button></div>
     </header>
 
     <section className="workspace">
@@ -136,10 +132,9 @@ export function App() {
           <div className="mode-switch" aria-label="Data mode">
             <button aria-pressed={!demo&&!sg} className={!demo&&!sg ? 'active' : ''} onClick={() => city(false)}>Moscow</button>
             <button aria-pressed={sg} className={sg?'active':''} onClick={()=>city(true)}>Singapore</button>
-            <button aria-pressed={demo} className={demo ? 'active' : ''} onClick={() => changeMode('demo')}>Demo</button>
           </div>
-          <p className="mode-copy"> {sg ? 'HDB car parks · '+message+'. Checks every minute while visible. Grey means no recent count.' : demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : 'Explore parking facilities mapped by OpenStreetMap. Current availability is not yet monitored.'}</p>
-          {!demo&&!sg&&<button className="dest" onClick={()=>setDiscovery(0)}>Park &amp; Ride · Cameras · Satellite ↗</button>}
+          <p className="mode-copy"> {sg ? 'HDB car parks · '+message+'. Checks every minute while visible. Grey means no recent count.' : demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : 'Find nearby parking or look up a Park & Ride zone. Grey markers show locations with unknown availability.'}</p>
+          {!demo&&!sg&&<button className="dest" onClick={()=>setDiscovery(0)}>Park &amp; Ride · Satellite view</button>}
           {!demo&&!sg&&<select aria-label="Moscow destinations" className="dest" value="" onChange={e=>{
             const [lng,lat]=e.target.value.split(',').map(Number)
             choose(null);map.current?.fly([lng,lat],16)
@@ -147,13 +142,13 @@ export function App() {
           {current && current.mode === mode && <Detail parking={current} close={() => choose(null)}/>}
           <div className="section-heading subheading"><h2><Icon kind="layers"/> Map layers</h2></div>
           <div className="layer-list">
-            <LayerToggle label="Parking discovery" description={sg?'HDB facilities':demo ? 'Simulated spaces' : 'Mapped infrastructure'} enabled={layers.discovery} onChange={() => toggleLayer('discovery')}/>
-            <LayerToggle label="Parking availability" description={sg?'Reported counts · cars only':demo ? 'Simulated last-known states' : 'No verified observations'} enabled={layers.availability} onChange={() => toggleLayer('availability')}/>
+            <LayerToggle label="Parking map" description={sg?'HDB facilities':demo ? 'Simulated spaces' : 'Parking locations'} enabled={layers.discovery} onChange={() => toggleLayer('discovery')}/>
+            {(sg || demo) && <LayerToggle label="Parking availability" description={sg?'Reported counts · cars only':demo ? 'Simulated last-known states' : 'No verified observations'} enabled={layers.availability} onChange={() => toggleLayer('availability')}/>}
             {demo && <LayerToggle label="Observation coverage" description={demo ? 'Illustrative footprint' : 'No monitored areas'} enabled={layers.coverage} onChange={() => toggleLayer('coverage')}/>}
           </div>
-          {!sg && <section className="coverage-card">
-            <div className="coverage-heading"><span className="coverage-symbol"><span/></span><span>{demo ? 'Synthetic coverage' : 'No availability coverage'}</span></div>
-            <p>{demo ? 'The outlined area is fictional. All colored markers represent a fixed simulated past observation.' : 'Grey areas have no verified availability observations. A mapped facility does not imply a free space.'}</p>
+          {demo && <section className="coverage-card">
+            <div className="coverage-heading"><span className="coverage-symbol"><span/></span><span>Simulated area</span></div>
+            <p>All spaces in this area are fictional.</p>
           </section>}
           <div className="section-heading subheading result-heading"><h2>{demo ? 'Simulated spaces' : 'Mapped facilities'}</h2><span className="count">{sourceAvailable ? count : '—'} in view</span></div>
           <div className="results">
@@ -165,7 +160,7 @@ export function App() {
                 <span className={`parking-icon ${p.status}`}>P</span><span className="result-text"><strong>{p.name}</strong><small>{demo ? observationLabel(p) : sg?label(p):coordinatesText(p.coordinates)}</small></span><Icon kind="chevron"/>
               </button>)}
           </div>
-          <footer className="panel-footer">Data source: {sg?'HDB · data.gov.sg':demo ? 'Synthetic scenario' : 'OpenStreetMap'}<br/>Never rely on this prototype while driving.</footer>
+          <footer className="panel-footer">Data source: {sg?'HDB · data.gov.sg':demo ? 'Synthetic scenario' : 'OpenStreetMap'}<br/>Use only when safely parked.</footer>
         </div>
       </aside>
 
@@ -192,12 +187,9 @@ export function App() {
       </section>
     </section>
     {discovery!==null && <Moscow initial={discovery} close={()=>{setDiscovery(null);history.replaceState(null,"","#moscow")}}/>}
-    {vision && <div className="dialog-backdrop" onClick={()=>showVision(false)}><section className="about-dialog" role="dialog" aria-label="Vision lab" onClick={e=>e.stopPropagation()}><div className="detail-top"><strong>Vision lab</strong><button aria-label="Close vision" className="icon-button" onClick={()=>showVision(false)}><Icon kind="close"/></button></div><Vision/></section></div>}
     {about && <div className="dialog-backdrop" onClick={() => setAbout(false)}><section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title" onClick={e => e.stopPropagation()}>
       <div className="detail-top"><span className="wordmark">parque.</span><button className="icon-button" aria-label="Close about" onClick={() => setAbout(false)}><Icon kind="close"/></button></div>
-      <h2 id="about-title">About parque</h2><p>Version 0.3.0 — map foundation. Parking discovery is independent of availability observations.</p>
-      <p>Moscow shows mapped infrastructure. Singapore shows HDB facility counts. Demo mode uses fabricated coordinates and observations strictly for UI testing. Counts may change before arrival.</p>
-      <p>Historical vision test · Brazil, PKLot 50. ExtraTrees classified 87.30% of 7,250 labelled regions correctly. These results are separate from map counts.</p>
+      <h2 id="about-title">About parque</h2><p>Version 0.3.0 — map foundation. Parking map is independent of availability observations.</p>
       <p>Singapore · Housing &amp; Development Board via data.gov.sg · <a href="https://data.gov.sg/datasets/d_23f946fa557947f93a8043bbef41dd09/view">Carpark Information</a> · <a href="https://data.gov.sg/datasets/d_ca933a644e55d34fe21f28b8052fac63/view">Availability</a> · <a href="https://data.gov.sg/open-data-licence">Open Data Licence</a></p>
       <p>Location is requested only on demand and is not stored by parque. Map tiles are provided by OpenFreeMap; map requests go to that provider. Online connection required.</p>
       <p><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors / ODbL</a></p>

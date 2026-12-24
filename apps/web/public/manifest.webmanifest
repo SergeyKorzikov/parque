@@ -2,7 +2,7 @@
   "id": "./",
   "name": "parque",
   "short_name": "parque",
-  "description": "Explore parking infrastructure and last-known observations.",
+  "description": "Find parking in Moscow and check reported car park availability in Singapore.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

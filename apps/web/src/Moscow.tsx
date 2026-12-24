@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { zones } from './parkRide'
 
-const tabs = ['Park & Ride', 'Cameras', 'Satellite']
+const tabs = ['Park & Ride', 'Satellite']
 const normalize = (value: string) => value.toLowerCase().replaceAll('ё','е').trim()
 const imagery = 'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image/jpeg&SRS=EPSG:4326&BBOX=36.7,55.1,38.1,56.1&WIDTH=512&HEIGHT=640&TIME=2026-06-01'
 
@@ -17,8 +17,8 @@ export function Moscow({close, initial}:{close:()=>void; initial:number}) {
     el.showModal()
     return ()=>el.close()
   },[])
-  return <dialog className="mos" ref={dialog} aria-label="Moscow discovery" onCancel={close}>
-    <div className="detail-top"><strong>Moscow discovery</strong><button className="icon-button" aria-label="Close discovery" onClick={close}>✕</button></div>
+  return <dialog className="mos" ref={dialog} aria-label="Moscow parking" onCancel={close}>
+    <div className="detail-top"><strong>Moscow parking</strong><button className="icon-button" aria-label="Close discovery" onClick={close}>✕</button></div>
     <div className="mode-switch">{tabs.map((name,i)=>
       <button key={name} aria-pressed={tab===i} className={tab===i?'active':''} onClick={()=>setTab(i)}>{name}</button>)}</div>
     {tab===0 && <>
@@ -31,21 +31,8 @@ export function Moscow({close, initial}:{close:()=>void; initial:number}) {
       </a>)}
     </>}
     {tab===1 && <>
-      <h3>37 frames decoded</h3>
-      <p>24 Dec 2026 · 51 video URLs tested. Streams can share a view. These are research results, with no live parking coverage.</p>
-      <p>Two frames from Salaryevo Park showed a row of vehicles. The camera clock advanced from 14:39:56 to 14:40:50.</p>
-      <h3>Four views · 36 manual crops</h3>
-      <p>How often each model reported occupied on 28 vehicle crops and 8 road controls. A road patch cannot establish that a bay is free.</p>
-      <table><thead><tr><th>Model</th><th>Vehicle</th><th>Road</th></tr></thead>
-      <tbody><tr><td>ExtraTrees</td><td>28 / 28</td><td>1 / 8</td></tr>
-      <tr><td>MobileNetV3 S</td><td>25 / 28</td><td>3 / 8</td></tr>
-      <tr><td>ResNet18</td><td>24 / 28</td><td>1 / 8</td></tr></tbody></table>
-      <p>ResNet18 labelled two vehicle crops free. No empty bays were verified. No camera imagery is republished.</p>
-      <a href="https://camrealtime.ru/moskva/" target="_blank" rel="noreferrer">Camera directory ↗</a>
-    </>}
-    {tab===2 && <>
       <h3>Moscow region · 1 Jun 2026</h3>
-      <p>NASA GIBS · Terra / MODIS · True color archive. Cloud cover and image resolution prevent individual vehicle counts.</p>
+      <p>NASA GIBS · Terra / MODIS · True color archive. Regional view only. Parking availability is unknown.</p>
       {!failed && <img src={imagery} alt="Archived satellite view of the Moscow region" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>}
       {failed && <p>Image unavailable.</p>}
       <a href="https://worldview.earthdata.nasa.gov/?v=36.7,55.1,38.1,56.1&t=2026-06-01&l=MODIS_Terra_CorrectedReflectance_TrueColor" target="_blank" rel="noreferrer">Explore dates in NASA Worldview ↗</a>
