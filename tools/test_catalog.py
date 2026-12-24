@@ -1,0 +1,29 @@
+import hashlib,json,unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import catalog
+from screen import merge
+
+class CatalogTest(unittest.TestCase):
+    def test_hosts(self):
+        for url in ['http://camrealtime.ru/', 'https://camrealtime.ru.evil.example/',
+                    'https://camrealtime.ru@127.0.0.1/', 'https://camrealtime.ru:1234/']:
+            self.assertFalse(catalog.allowed(url))
+
+    def test_no_private_segment(self):
+        url=catalog.PAGES[0]
+        with patch('requests.get') as get:
+            response=get.return_value.__enter__.return_value
+            response.is_redirect=False
+            response.iter_content.return_value=[b'#EXTM3U\n#EXTINF:3\nhttps://127.0.0.1/a.ts']
+            self.assertIsNone(catalog.sample(url)[1])
+            get.assert_called_once()
+
+    def test_repeat(self):
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)
+            key=hashlib.sha256(b'a').hexdigest()
+            (path/'results.json').write_text(json.dumps([dict(key=key,status='decoded',timestamp=False)]))
+            (path/(key+'.jpg')).write_bytes(b'same')
+            self.assertEqual(len(merge([path,path])[key]['frames']),1)

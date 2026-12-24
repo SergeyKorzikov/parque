@@ -8,7 +8,7 @@ import { BASEMAP, DEMO_BOUNDS, DEMO_CENTER, DEMO_COVERAGE, DEMO_PARKING, DISCOVE
 
 export type Layers = { discovery: boolean; availability: boolean; coverage: boolean }
 export type MapState = 'loading' | 'ready' | 'degraded' | 'unavailable'
-export type Viewport = { center: Coordinates; zoom: number }
+export type Viewport = { center: Coordinates; zoom: number; bounds?:[number,number,number,number] }
 export interface MapHandle {
   zoom: (delta: number) => void
   fly: (center: Coordinates, zoom?: number) => void
@@ -179,7 +179,8 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
     }
     const reportViewport = () => {
       const c = map.getCenter().wrap()
-      latest.current.onViewport({ center: [c.lng, c.lat], zoom: map.getZoom() })
+      const b=map.getBounds()
+      latest.current.onViewport({ bounds:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()], center: [c.lng, c.lat], zoom: map.getZoom() })
     }
     const handleClick = (event: MapMouseEvent) => {
       if (!readyRef.current) return
