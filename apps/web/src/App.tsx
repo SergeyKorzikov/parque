@@ -1,3 +1,4 @@
+import {area,useRow,matchesCamera} from './useRow'
 import {Moscow} from './Moscow'
 import {useHdb} from './useHdb'
 import {label} from './hdb'
@@ -66,11 +67,26 @@ export function App() {
   const panel = useRef<HTMLElement>(null)
   const demo = mode === 'demo'
   const sg=singapore && !demo
+  const [source,setSource]=useState(()=>new URLSearchParams(location.hash.slice(1)).get('camera')||'')
+  const [connect,setConnect]=useState(false)
+  const [error,setError]=useState(false)
+  const connected=!!source&&!demo&&!sg
+  const {reading,status}=useRow(connected?source:'')
+  useEffect(()=>{
+    if(connected)map.current?.fly(area,14)
+  },[connected])
+  function disconnect(){
+    setSource('')
+    setConnect(false)
+    setError(false)
+    history.replaceState(null,'','#moscow')
+  }
   const {rows,message}=useHdb(sg)
   const stations=ReactMemo(()=>layers.availability?rows:rows.map(p=>({...p,status:'unknown' as const,counts:undefined})),[rows,layers.availability])
   const current=sg?stations.find(p=>p.id===selected?.id):selected
   function city(next:boolean){
     setGeoMessage('')
+    disconnect()
     setSingapore(next)
     history.replaceState(null,'',next?'#singapore':'#moscow')
     setMode('real')
@@ -133,7 +149,26 @@ export function App() {
             <button aria-pressed={!demo&&!sg} className={!demo&&!sg ? 'active' : ''} onClick={() => city(false)}>Moscow</button>
             <button aria-pressed={sg} className={sg?'active':''} onClick={()=>city(true)}>Singapore</button>
           </div>
-          <p className="mode-copy"> {sg ? 'HDB car parks · '+message+'. Checks every minute while visible. Grey means no recent count.' : demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : 'Find nearby parking or look up a Park & Ride zone. Grey markers show locations with unknown availability.'}</p>
+          <p className="mode-copy"> {sg ? 'HDB car parks · '+message+'. Checks every minute while visible. Grey means no recent count.' : demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : connected ? 'Camera estimate for one row. The area label hides at street level. Red means likely occupied.' : 'Find nearby parking or look up a Park & Ride zone. Grey markers show locations with unknown availability.'}</p>
+          {!sg&&!demo&&<div className="street">
+            {connected?<section aria-label="Salaryevo Park">
+              <button className="street-link" onClick={()=>map.current?.fly(area,14)}>Salaryevo Park ↗</button>
+              <div aria-live="polite">{reading?
+                <>{reading.hits.filter(Boolean).length} of 8 positions appear occupied · {new Date(reading.time).toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow'})} MSK</>:status}</div>
+              <p>One row · Approximate area · Grey means unknown. Updates about once a minute while visible. Video goes directly to your browser.</p>
+              <button className="street-link" onClick={disconnect}>Disconnect camera</button>
+            </section>:connect?<form onSubmit={async e=>{
+              e.preventDefault()
+              const value=String(new FormData(e.currentTarget).get('url')).trim()
+              if(await matchesCamera(value)){setSource(value);setConnect(false);setError(false)}
+              else setError(true)
+            }}>
+              <label>Salaryevo Park · Camera 2<input className="dest" name="url" type="url" placeholder="https://…/playlist.m3u8" required/></label>
+              <p>Use a permitted stream. Your browser connects directly and processes video on this device.</p>
+              {error&&<p role="alert">This view has no matching parking layout.</p>}
+              <button className="street-link">Connect</button> <button type="button" className="street-link" onClick={disconnect}>Cancel</button>
+            </form>:<button className="street-link" onClick={()=>setConnect(true)}>Connect a parking camera</button>}
+          </div>}
           {!demo&&!sg&&<button className="dest" onClick={()=>setDiscovery(0)}>Park &amp; Ride · Satellite view</button>}
           {!demo&&!sg&&<select aria-label="Moscow destinations" className="dest" value="" onChange={e=>{
             const [lng,lat]=e.target.value.split(',').map(Number)
@@ -165,9 +200,9 @@ export function App() {
       </aside>
 
       <section className="map-area" aria-label="Parking map">
-        <MapView key={retry+mode} sg={sg} stations={stations} ref={map} mode={mode} layers={layers} selected={current??null} onSelect={choose} onVisible={setVisible} onViewport={setViewport} onState={setMapState}/>
+        <MapView row={reading} connected={connected} key={retry+mode} sg={sg} stations={stations} ref={map} mode={mode} layers={layers} selected={current??null} onSelect={choose} onVisible={setVisible} onViewport={setViewport} onState={setMapState}/>
         <div className="map-topline">
-          <div className="map-chip"><span className="dot unknown"/>{sg?'SINGAPORE · HDB':demo ? 'DEMO · SYNTHETIC DATA' : 'AVAILABILITY UNKNOWN'}</div>
+          <div className="map-chip"><span className="dot unknown"/>{sg?'SINGAPORE · HDB':demo ? 'DEMO · SYNTHETIC DATA' : connected?'SALARYEVO · CAMERA':'AVAILABILITY UNKNOWN'}</div>
           <div className="map-location"><Icon kind="pin"/><span>{coordinatesText(viewport.center)}</span></div>
         </div>
         <div className="map-controls">
@@ -186,7 +221,7 @@ export function App() {
         </div>
       </section>
     </section>
-    {discovery!==null && <Moscow initial={discovery} close={()=>{setDiscovery(null);history.replaceState(null,"","#moscow")}}/>}
+    {discovery!==null && <Moscow initial={discovery} close={()=>{setDiscovery(null);if(!connected)history.replaceState(null,"","#moscow")}}/>}
     {about && <div className="dialog-backdrop" onClick={() => setAbout(false)}><section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title" onClick={e => e.stopPropagation()}>
       <div className="detail-top"><span className="wordmark">parque.</span><button className="icon-button" aria-label="Close about" onClick={() => setAbout(false)}><Icon kind="close"/></button></div>
       <h2 id="about-title">About parque</h2><p>Version 0.3.0 — map foundation. Parking map is independent of availability observations.</p>

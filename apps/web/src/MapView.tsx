@@ -1,3 +1,4 @@
+import {area,type Reading} from './useRow'
 import {SG} from './hdb'
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
@@ -15,6 +16,7 @@ export interface MapHandle {
   reset: () => void
 }
 type Props = {
+  row:Reading|null; connected:boolean
   sg:boolean; stations:Parking[]; mode: Mode; layers: Layers; selected: Parking | null
   onSelect: (parking: Parking | null) => void
   onVisible: (parking: Parking[]) => void
@@ -128,7 +130,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       locationMarker.current = new maplibregl.Marker({ element: dot }).setLngLat(center).addTo(map)
       map.flyTo({ center, zoom: 16, duration: 900, essential: false })
     },
-    reset: () => { const map = mapRef.current; if (!map) return; if (latest.current.mode === 'demo') fitDemo(map); else map.flyTo({ center: latest.current.sg ? SG : START, zoom: START_ZOOM, bearing: 0, pitch: 0, duration: 850 }) },
+    reset: () => { const map = mapRef.current; if (!map) return; if (latest.current.mode === 'demo') fitDemo(map); else map.flyTo({ center: latest.current.connected ? area : latest.current.sg ? SG : START, zoom: latest.current.connected ? 14 : START_ZOOM, bearing: 0, pitch: 0, duration: 850 }) },
   }), [])
 
   useEffect(() => {
@@ -140,7 +142,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       const demo = latest.current.mode === 'demo'
       map = new maplibregl.Map({
         container: element.current,
-        style: BASEMAP, center: latest.current.sg ? SG : demo ? DEMO_CENTER : START, zoom: demo ? 17 : START_ZOOM,
+        style: BASEMAP, center: latest.current.connected ? area : latest.current.sg ? SG : demo ? DEMO_CENTER : START, zoom: latest.current.connected ? 14 : demo ? 17 : START_ZOOM,
         minZoom: 1, maxZoom: 20, pitch: 0, dragRotate: false, maxPitch: 0,
         attributionControl: false, renderWorldCopies: false,
       })
@@ -244,10 +246,39 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
     if (initializedMode.current === props.mode) return
     initializedMode.current = props.mode
     if (props.mode === 'demo' && mapRef.current) fitDemo(mapRef.current)
-    else mapRef.current?.flyTo({ center: latest.current.sg ? SG : START, zoom: START_ZOOM, duration: 800, essential: false })
+    else mapRef.current?.flyTo({ center: latest.current.connected ? area : latest.current.sg ? SG : START, zoom: latest.current.connected ? 14 : START_ZOOM, duration: 800, essential: false })
   }, [props.mode])
   useEffect(()=>{
     if(readyRef.current && mapRef.current) syncStations(mapRef.current,props)
   },[props.stations])
+  useEffect(()=>{
+    const map=mapRef.current
+    if(!map||!props.connected)return
+    const badge=document.createElement('div')
+    badge.className='row-marker'
+    const caption=document.createElement('strong')
+    caption.textContent='Salaryevo Park · area'
+    const text=document.createElement('div')
+    text.textContent=props.row?props.row.hits.filter(Boolean).length+' of 8 likely occupied':'Availability unknown'
+    const dots=document.createElement('div')
+    dots.className='row-dots'
+    for(let i=0;i<8;i++){
+      const dot=document.createElement('i')
+      dot.className='dot '+(props.row?.hits[i]?'occupied':'unknown')
+      dot.title='Position '+(i+1)+(props.row?.hits[i]?' · Likely occupied':' · Unknown')
+      dots.append(dot)
+    }
+    badge.append(caption,text,dots)
+    if(props.row){
+      const stamp=document.createElement('small')
+      stamp.textContent=new Date(props.row.time).toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow'})+' MSK · One row'
+      badge.append(stamp)
+    }
+    const marker=new maplibregl.Marker({element:badge,anchor:'center'}).setLngLat(area).addTo(map)
+    const scale=()=>{badge.hidden=map.getZoom()>15}
+    scale()
+    map.on("zoom",scale)
+    return ()=>{map.off("zoom",scale);marker.remove()}
+  },[props.row,props.connected])
   return <div className="map-canvas"  ref={element} aria-label="Interactive global parking map" />
 })

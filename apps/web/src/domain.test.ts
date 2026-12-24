@@ -48,3 +48,25 @@ test('reject future, invalid, unmapped and motorcycle-only counts',()=>{
     assert.throws(()=>parseHdb(row,registry,now))
   assert.throws(()=>parseHdb(source('07:59:00'),{},now))
 })
+
+import { agree, fresh } from './row.ts'
+test('row reading expires and future or missing camera times fail closed',()=>{
+  assert.ok(fresh(10001,100000))
+  assert.ok(!fresh(10000,100000))
+  assert.ok(!fresh(NaN,100000))
+  assert.ok(!fresh(104000,100000))
+})
+test('a single frame cannot mark a position occupied',()=>{
+  assert.deepEqual(agree([true,true,false],[true,false,true]),[true,false,false,false,false,false,false,false])
+})
+
+import { readFileSync } from 'node:fs'
+import { classifier } from './row.ts'
+test('quantized row model matches PyTorch reference predictions',()=>{
+  const net=classifier(JSON.parse(readFileSync(new URL('../public/row-v1.json',import.meta.url),'utf8')))
+  const reference=[2.2371e-14,.99968767,2.7408e-20]
+  for(const [i,expected] of reference.entries()){
+    const score=net(Float32Array.from({length:1600},(_,j)=>j*(i+1)*7%113))
+    assert.ok(Math.abs(score-expected)<.001)
+  }
+})
