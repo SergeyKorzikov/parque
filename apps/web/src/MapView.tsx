@@ -1,3 +1,4 @@
+import {SG} from './hdb'
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
@@ -14,7 +15,7 @@ export interface MapHandle {
   reset: () => void
 }
 type Props = {
-  mode: Mode; layers: Layers; selected: Parking | null
+  sg:boolean; stations:Parking[]; mode: Mode; layers: Layers; selected: Parking | null
   onSelect: (parking: Parking | null) => void
   onVisible: (parking: Parking[]) => void
   onViewport: (viewport: Viewport) => void
@@ -71,21 +72,39 @@ function addLayers(map: MapLibreMap) {
   map.addLayer({ id: ids.demo, type: 'circle', source: 'parque-demo-points', paint: { 'circle-radius': 12, 'circle-color': '#464b51', 'circle-stroke-color': '#b4bac1', 'circle-stroke-width': 1.6 } })
   map.addLayer({ id: ids.availability, type: 'circle', source: 'parque-demo-points', paint: { 'circle-radius': 9, 'circle-color': ['match', ['get', 'status'], 'free', '#39cf98', 'occupied', '#f06c70', '#848991'], 'circle-stroke-color': '#1b2024', 'circle-stroke-width': 1 } })
   map.addLayer({ id: ids.demoLabel, type: 'symbol', source: 'parque-demo-points', layout: { 'text-field': 'P', 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#f8fafc', 'text-halo-color': '#1b2024', 'text-halo-width': 1 } })
+  map.addSource('hdb', {type:'geojson',data:empty})
+  map.addLayer({id:'hdb',source:'hdb',type:'circle',minzoom:11,paint:{
+    'circle-radius':['interpolate',['linear'],['zoom'],11,3,15,14],
+    'circle-color':['match',['get','status'],'free','#39cf98','occupied','#f06c70','#848991'],
+    'circle-stroke-width':1,'circle-stroke-color':'#141618'}})
+  map.addLayer({id:'counts',source:'hdb',type:'symbol',minzoom:15,layout:{
+    'text-field':['get','display'],'text-font':['Noto Sans Regular'],'text-size':11},
+    paint:{'text-color':'#121416'}})
   map.addSource('parque-selection', { type: 'geojson', data: empty })
   map.addLayer({ id: ids.selection, type: 'circle', source: 'parque-selection', paint: { 'circle-radius': 17, 'circle-color': 'transparent', 'circle-stroke-width': 2, 'circle-stroke-color': '#f2f4f5' } })
 }
 
+function syncStations(map:MapLibreMap,props:Props){
+  const data=toGeoJSON(props.stations)
+  data.features.forEach((f,i)=>{
+    const p=props.stations[i]
+    f.properties!.display=p.status==='unknown'?'?':String(p.counts?.available)
+  })
+  ;(map.getSource('hdb') as GeoJSONSource).setData(data)
+}
 function updateLayers(map: MapLibreMap, props: Props) {
   const { mode, layers, selected } = props
   const visibility = (id: string, visible: boolean) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none') }
-  visibility(ids.real, mode === 'real' && layers.discovery)
-  visibility(ids.realLabel, mode === 'real' && layers.discovery)
+  visibility('hdb',props.sg && (layers.discovery || layers.availability))
+  visibility('counts',props.sg && layers.availability)
+  visibility(ids.real, !props.sg && mode === 'real' && layers.discovery)
+  visibility(ids.realLabel, !props.sg && mode === 'real' && layers.discovery)
   visibility(ids.demo, mode === 'demo' && layers.discovery)
   visibility(ids.demoLabel, mode === 'demo' && (layers.discovery || layers.availability))
   visibility(ids.availability, mode === 'demo' && layers.availability)
   visibility(ids.coverage, mode === 'demo' && layers.coverage)
   visibility(ids.outline, mode === 'demo' && layers.coverage)
-  const selectedVisible = selected && selected.mode === mode && (layers.discovery || (mode === 'demo' && layers.availability))
+  const selectedVisible = selected && selected.mode === mode && (layers.discovery || ((mode === 'demo' || props.sg) && layers.availability))
   ;(map.getSource('parque-selection') as GeoJSONSource | undefined)?.setData(selectedVisible ? toGeoJSON([selected]) : empty)
 }
 
@@ -109,7 +128,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       locationMarker.current = new maplibregl.Marker({ element: dot }).setLngLat(center).addTo(map)
       map.flyTo({ center, zoom: 16, duration: 900, essential: false })
     },
-    reset: () => { const map = mapRef.current; if (!map) return; if (latest.current.mode === 'demo') fitDemo(map); else map.flyTo({ center: START, zoom: START_ZOOM, bearing: 0, pitch: 0, duration: 850 }) },
+    reset: () => { const map = mapRef.current; if (!map) return; if (latest.current.mode === 'demo') fitDemo(map); else map.flyTo({ center: latest.current.sg ? SG : START, zoom: START_ZOOM, bearing: 0, pitch: 0, duration: 850 }) },
   }), [])
 
   useEffect(() => {
@@ -121,7 +140,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       const demo = latest.current.mode === 'demo'
       map = new maplibregl.Map({
         container: element.current,
-        style: BASEMAP, center: demo ? DEMO_CENTER : START, zoom: demo ? 17 : START_ZOOM,
+        style: BASEMAP, center: latest.current.sg ? SG : demo ? DEMO_CENTER : START, zoom: demo ? 17 : START_ZOOM,
         minZoom: 1, maxZoom: 20, pitch: 0, dragRotate: false, maxPitch: 0,
         attributionControl: false, renderWorldCopies: false,
       })
@@ -138,7 +157,11 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
     const refreshVisible = () => {
       if (!active || !readyRef.current) return
       const p = latest.current
-      if (p.mode === 'demo') {
+      if (p.sg) {
+        p.onVisible(map.getZoom()>=11 && (p.layers.discovery || p.layers.availability) ?
+          p.stations.filter(station=>map.getBounds().contains(station.coordinates))
+            .sort((a,b)=>map.getCenter().distanceTo(maplibregl.LngLat.convert(a.coordinates))-map.getCenter().distanceTo(maplibregl.LngLat.convert(b.coordinates))) : [])
+      } else if (p.mode === 'demo') {
         p.onVisible(p.layers.discovery || p.layers.availability ? DEMO_PARKING.filter(item => map.getBounds().contains(item.coordinates)) : [])
       } else if (p.layers.discovery && map.getLayer(ids.real) && map.getZoom() >= DISCOVERY_MIN_ZOOM) {
         const unique = new Map<string, Parking>()
@@ -159,18 +182,18 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
     const handleClick = (event: MapMouseEvent) => {
       if (!readyRef.current) return
       const p = latest.current
-      const potential = p.mode === 'real' ? (p.layers.discovery ? [ids.real] : []) :
+      const potential = p.sg ? ['hdb'] : p.mode === 'real' ? (p.layers.discovery ? [ids.real] : []) :
         [...(p.layers.availability ? [ids.availability] : []), ...(p.layers.discovery ? [ids.demo] : [])]
       const visible = potential.filter(id => map.getLayer(id))
       if (!visible.length) return
       const hit = map.queryRenderedFeatures(event.point, { layers: visible })[0]
       if (!hit || hit.geometry.type !== 'Point') return
-      const parking = p.mode === 'demo' ? DEMO_PARKING.find(item => item.id === hit.properties.id) : fromTilePoint(hit.geometry.coordinates, hit.properties)
+      const parking = p.sg ? p.stations.find(row=>row.id===hit.properties.id) : p.mode === 'demo' ? DEMO_PARKING.find(item => item.id === hit.properties.id) : fromTilePoint(hit.geometry.coordinates, hit.properties)
       if (parking) p.onSelect(parking)
     }
     const hover = (event: MapMouseEvent) => {
       const p = latest.current
-      const visible = (p.mode === 'real' ? (p.layers.discovery ? [ids.real] : []) : [...(p.layers.discovery ? [ids.demo] : []), ...(p.layers.availability ? [ids.availability] : [])]).filter(id => map.getLayer(id))
+      const visible = p.sg ? ['hdb'].filter(id=>map.getLayer(id)) : (p.mode === 'real' ? (p.layers.discovery ? [ids.real] : []) : [...(p.layers.discovery ? [ids.demo] : []), ...(p.layers.availability ? [ids.availability] : [])]).filter(id => map.getLayer(id))
       map.getCanvas().style.cursor = visible.length && map.queryRenderedFeatures(event.point, { layers: visible }).length ? 'pointer' : ''
     }
     const timeout = window.setTimeout(() => {
@@ -186,6 +209,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       try {
         tuneBasemap(map)
         addLayers(map)
+        syncStations(map,latest.current)
         readyRef.current = true
         updateLayers(map, latest.current)
         latest.current.onState(hadError || !map.getLayer(ids.real) ? 'degraded' : 'ready')
@@ -220,7 +244,10 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
     if (initializedMode.current === props.mode) return
     initializedMode.current = props.mode
     if (props.mode === 'demo' && mapRef.current) fitDemo(mapRef.current)
-    else mapRef.current?.flyTo({ center: START, zoom: START_ZOOM, duration: 800, essential: false })
+    else mapRef.current?.flyTo({ center: latest.current.sg ? SG : START, zoom: START_ZOOM, duration: 800, essential: false })
   }, [props.mode])
-  return <div className="map-canvas" ref={element} aria-label="Interactive global parking map" />
+  useEffect(()=>{
+    if(readyRef.current && mapRef.current) syncStations(mapRef.current,props)
+  },[props.stations])
+  return <div className="map-canvas"  ref={element} aria-label="Interactive global parking map" />
 })

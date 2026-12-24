@@ -29,3 +29,22 @@ test('last-known and missing observations are labelled honestly', () => {
   assert.equal(formatObservationTime(null), 'Observation time unknown')
   assert.equal(formatObservationTime('invalid'), 'Observation time unknown')
 })
+
+import {parseHdb,type Registry} from './hdb.ts'
+const registry:Registry={A:[103.85,1.3,'One']}
+const now=Date.parse('2026-01-01T00:00:00Z')
+function source(time:string, free='3', type='C'){
+  return {items:[{carpark_data:[{carpark_number:'A',update_datetime:'2026-01-01T'+time,
+    carpark_info:[{lot_type:type,lots_available:free,total_lots:'10'}]}]}]}
+}
+test('HDB facility counts use local update time and expire',()=>{
+  assert.equal(parseHdb(source('07:59:00'),registry,now)[0].status,'free')
+  assert.equal(parseHdb(source('07:59:00','0'),registry,now)[0].status,'occupied')
+  assert.equal(parseHdb(source('07:49:00'),registry,now)[0].status,'unknown')
+  assert.equal(parseHdb(source('07:59:00'),registry,now)[0].observedAt,null)
+})
+test('reject future, invalid, unmapped and motorcycle-only counts',()=>{
+  for(const row of [source('08:01:00'),source('07:59:00','11'),source('07:59:00','2','Y')])
+    assert.throws(()=>parseHdb(row,registry,now))
+  assert.throws(()=>parseHdb(source('07:59:00'),{},now))
+})

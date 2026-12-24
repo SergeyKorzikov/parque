@@ -9,6 +9,7 @@ export type Parking = {
   coordinates: Coordinates
   source: string
   sourceUrl?: string
+  counts?: {available:number; total:number; time:number}
   kind: 'facility' | 'space'
   status: ParkingStatus
   observedAt: string | null
