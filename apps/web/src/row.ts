@@ -38,8 +38,4 @@ export function classifier(net:Weights) {
   }
 }
 
-export const centers=[[127,309],[155,289],[169,277],[185,267],[201,256],[212,242],[225,232],[245,215]]
 export const fresh=(time:number,now:number)=>Number.isFinite(time)&&time<=now+3000&&now-time<90000
-export function agree(first:boolean[],second:boolean[]){
-  return centers.map((_,i)=>first[i]===true && second[i]===true)
-}

@@ -1,22 +1,24 @@
 import {useEffect,useState} from 'react'
-import {agree,fresh} from './row'
-export const area:[number,number]=[37.417,55.612]
-const fingerprint='5a5e66f0a7b1aed06081fa2442215d3f24fac05ced3f740932597c1dce3fa57a'
-export async function matchesCamera(source:string){
+import {fresh} from './row'
+import {profiles,consensus,type State,type Profile} from './views'
+export async function identify(source:string){
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source))
-  return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')===fingerprint
+  const key=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
+  return profiles.find(p=>p.fingerprint===key)
 }
-export type Reading={time:number;hits:boolean[]}
-export function useRow(source:string) {
+export type Reading={time:number;states:State[]}
+export type Live={profile:Profile;reading:Reading|null;status:string}
+export function useRow(source:string,profile:Profile):Live {
   const [reading,setReading]=useState<Reading|null>(null)
   const [status,setStatus]=useState('Checking camera…')
   useEffect(()=>{
     setReading(null)
     if(!source)return
+    let previous:State[]=[], previousTime=0
     let stopped=false, cycle=0, next=0, expiry=0
     let cancel=()=>{}
     function clear(){
-      ++cycle; cancel(); clearTimeout(next);clearTimeout(expiry)
+      ++cycle; previous=[]; cancel(); clearTimeout(next);clearTimeout(expiry)
       setReading(null)
     }
     async function sample(){
@@ -24,7 +26,7 @@ export function useRow(source:string) {
       const id=++cycle
       setStatus('Checking camera…')
       try{
-        if(!await matchesCamera(source)){
+        if(await identify(source)!==profile){
           if(id===cycle)setStatus('Camera layout unavailable')
           return
         }
@@ -37,7 +39,7 @@ export function useRow(source:string) {
         v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none'
         v.setAttribute('aria-hidden','true');document.body.append(v)
         const stream=new Hls({maxBufferLength:6,liveSyncDurationCount:2,backBufferLength:0})
-        let done=false, first:Reading|undefined, time=0, second=0
+        let done=false, first:Reading|undefined, time=0, second=0, start=0
         const timeout=window.setTimeout(()=>finish(),40000)
         cancel=()=>{
           done=true;clearTimeout(timeout);clearTimeout(second)
@@ -48,6 +50,7 @@ export function useRow(source:string) {
           cancel()
           clearTimeout(expiry)
           const ok=data&&fresh(data.time,Date.now())
+          if(!ok)previous=[]
           setReading(ok?data:null)
           setStatus(ok?'Updated':'No recent reading · retrying')
           if(ok)expiry=window.setTimeout(()=>{setReading(null);setStatus('Checking camera…')},data.time+90000-Date.now())
@@ -56,20 +59,31 @@ export function useRow(source:string) {
         async function observe(){
           if(done)return
           time=stream.playingDate?.getTime()??NaN
-          if(!fresh(time,Date.now())||(first&&time-first.time<900)){finish();return}
+          if(first&&v.currentTime-start<.9){finish();return}
+          start=v.currentTime
           try{
             const image=await createImageBitmap(v)
             if(done){image.close();return}
-            worker.postMessage(image,[image])
+            worker.postMessage({frame:image,id:profile.id},[image])
           }catch{finish()}
         }
         worker.onerror=()=>finish()
-        worker.onmessage=({data:hits})=>{
-          if(!hits){finish();return}
+        worker.onmessage=({data})=>{
+          if(done)return
+          if(!data){finish();return}
+          if(profile.id==='bay')time=data.minute
+          if(!fresh(time,Date.now())||(first&&time<first.time)){finish();return}
+          const states:State[]=data.states
           if(!first){
-            first={time,hits}
+            first={time,states}
             second=window.setTimeout(observe,1600)
-          }else finish({time,hits:agree(first.hits,hits)})
+          }else{
+            const recent=time>previousTime&&time-previousTime<100000?previous:[]
+            const result=consensus(first.states,states,recent)
+            previous=states.map((s,i)=>s===first!.states[i]?s:'unknown')
+            previousTime=time
+            finish({time,states:result})
+          }
         }
         v.addEventListener('playing',observe,{once:true})
         stream.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)finish()})
@@ -84,6 +98,6 @@ export function useRow(source:string) {
     document.addEventListener('visibilitychange',visibility)
     void sample()
     return ()=>{stopped=true;clear();document.removeEventListener('visibilitychange',visibility)}
-  },[source])
-  return {reading:source?reading:null,status}
+  },[source,profile])
+  return {profile,reading:source?reading:null,status}
 }

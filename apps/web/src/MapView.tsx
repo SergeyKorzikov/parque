@@ -1,4 +1,4 @@
-import {area,type Reading} from './useRow'
+import type {Live} from './useRow'
 import {SG} from './hdb'
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
@@ -16,7 +16,7 @@ export interface MapHandle {
   reset: () => void
 }
 type Props = {
-  row:Reading|null; connected:boolean
+  live:Live[]
   sg:boolean; stations:Parking[]; mode: Mode; layers: Layers; selected: Parking | null
   onSelect: (parking: Parking | null) => void
   onVisible: (parking: Parking[]) => void
@@ -130,7 +130,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       locationMarker.current = new maplibregl.Marker({ element: dot }).setLngLat(center).addTo(map)
       map.flyTo({ center, zoom: 16, duration: 900, essential: false })
     },
-    reset: () => { const map = mapRef.current; if (!map) return; if (latest.current.mode === 'demo') fitDemo(map); else map.flyTo({ center: latest.current.connected ? area : latest.current.sg ? SG : START, zoom: latest.current.connected ? 14 : START_ZOOM, bearing: 0, pitch: 0, duration: 850 }) },
+    reset: () => { const map = mapRef.current; if (!map) return; if (latest.current.mode === 'demo') fitDemo(map); else map.flyTo({ center: latest.current.live.length>1 ? [37.55,55.712] : latest.current.live[0]?.profile.area ?? ( latest.current.sg ? SG : START), zoom: latest.current.live.length>1 ? 8.65 : latest.current.live.length ? 14 : START_ZOOM, bearing: 0, pitch: 0, duration: 850 }) },
   }), [])
 
   useEffect(() => {
@@ -142,7 +142,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       const demo = latest.current.mode === 'demo'
       map = new maplibregl.Map({
         container: element.current,
-        style: BASEMAP, center: latest.current.connected ? area : latest.current.sg ? SG : demo ? DEMO_CENTER : START, zoom: latest.current.connected ? 14 : demo ? 17 : START_ZOOM,
+        style: BASEMAP, center: latest.current.live.length>1 ? [37.55,55.712] : latest.current.live[0]?.profile.area ?? ( latest.current.sg ? SG : demo ? DEMO_CENTER : START), zoom: latest.current.live.length>1 ? 8.65 : latest.current.live.length ? 14 : demo ? 17 : START_ZOOM,
         minZoom: 1, maxZoom: 20, pitch: 0, dragRotate: false, maxPitch: 0,
         attributionControl: false, renderWorldCopies: false,
       })
@@ -246,39 +246,61 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
     if (initializedMode.current === props.mode) return
     initializedMode.current = props.mode
     if (props.mode === 'demo' && mapRef.current) fitDemo(mapRef.current)
-    else mapRef.current?.flyTo({ center: latest.current.connected ? area : latest.current.sg ? SG : START, zoom: latest.current.connected ? 14 : START_ZOOM, duration: 800, essential: false })
+    else mapRef.current?.flyTo({ center: latest.current.live.length>1 ? [37.55,55.712] : latest.current.live[0]?.profile.area ?? ( latest.current.sg ? SG : START), zoom: latest.current.live.length>1 ? 8.65 : latest.current.live.length ? 14 : START_ZOOM, duration: 800, essential: false })
   }, [props.mode])
   useEffect(()=>{
     if(readyRef.current && mapRef.current) syncStations(mapRef.current,props)
   },[props.stations])
   useEffect(()=>{
     const map=mapRef.current
-    if(!map||!props.connected)return
-    const badge=document.createElement('div')
-    badge.className='row-marker'
-    const caption=document.createElement('strong')
-    caption.textContent='Salaryevo Park · area'
-    const text=document.createElement('div')
-    text.textContent=props.row?props.row.hits.filter(Boolean).length+' of 8 likely occupied':'Availability unknown'
-    const dots=document.createElement('div')
-    dots.className='row-dots'
-    for(let i=0;i<8;i++){
-      const dot=document.createElement('i')
-      dot.className='dot '+(props.row?.hits[i]?'occupied':'unknown')
-      dot.title='Position '+(i+1)+(props.row?.hits[i]?' · Likely occupied':' · Unknown')
-      dots.append(dot)
-    }
-    badge.append(caption,text,dots)
-    if(props.row){
-      const stamp=document.createElement('small')
-      stamp.textContent=new Date(props.row.time).toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow'})+' MSK · One row'
-      badge.append(stamp)
-    }
-    const marker=new maplibregl.Marker({element:badge,anchor:'center'}).setLngLat(area).addTo(map)
-    const scale=()=>{badge.hidden=map.getZoom()>15}
-    scale()
-    map.on("zoom",scale)
-    return ()=>{map.off("zoom",scale);marker.remove()}
-  },[props.row,props.connected])
+    if(!map)return
+    const remove=props.live.map(({profile,reading})=>{
+      const area=profile.area
+      const badge=document.createElement('button')
+      badge.className='row-marker'
+      badge.type='button'
+      badge.addEventListener('click',e=>{
+        e.stopPropagation()
+        map.flyTo({center:area,zoom:14,duration:700})
+      })
+      const caption=document.createElement('strong')
+      caption.textContent=profile.name
+      caption.title='Approximate area'
+      const text=document.createElement('div')
+      text.textContent=reading?reading.states.filter(s=>s==='occupied').length+' of '+profile.boxes.length+' likely occupied':'Availability unknown'
+      const dots=document.createElement('div')
+      dots.className='row-dots'
+      for(let i=0;i<profile.boxes.length;i++){
+        const dot=document.createElement('i')
+        dot.className='dot '+(reading?.states[i]??'unknown')
+        dot.title='Position '+(i+1)+' · '+(reading?.states[i]??'unknown')
+        dots.append(dot)
+      }
+      badge.append(caption,text,dots)
+      if(reading){
+        const stamp=document.createElement('small')
+        stamp.textContent=new Date(reading.time).toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'})+' MSK · Area estimate'
+        badge.append(stamp)
+      }
+      const marker=new maplibregl.Marker({element:badge,anchor:'center'}).setLngLat(area).addTo(map)
+      const details=(profile.slots??[]).map(({point},i)=>{
+        const el=document.createElement('div')
+        const state=reading?.states[i]??'unknown'
+        el.className='bay-status '+state
+        el.textContent=String(i+1)
+        el.title=profile.name+' · '+(i+1)+' · '+state
+        return {el,marker:new maplibregl.Marker({element:el}).setLngLat(point).addTo(map)}
+      })
+      const scale=()=>{
+        badge.hidden=map.getZoom()>15
+        badge.classList.toggle('compact',map.getZoom()<11)
+        for(const {el} of details)el.hidden=map.getZoom()<19
+      }
+      scale()
+      map.on("zoom",scale)
+      return ()=>{map.off("zoom",scale);marker.remove();details.forEach(d=>d.marker.remove())}
+    })
+    return ()=>remove.forEach(fn=>fn())
+  },[props.live])
   return <div className="map-canvas"  ref={element} aria-label="Interactive global parking map" />
 })

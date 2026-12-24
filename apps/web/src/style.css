@@ -36,3 +36,12 @@
 .row-dots .dot{width:12px;height:17px;border-radius:3px}
 .row-marker[hidden]{display:none}
 .row-marker{font-family:Arial,sans-serif}
+.row-marker{cursor:pointer;text-align:left;white-space:nowrap}
+.row-marker.compact{padding:7px 10px;border-radius:10px;font-size:12px;text-align:center}
+.row-marker.compact small,.row-marker.compact>div:not(.row-dots){display:none}
+.row-marker.compact .row-dots{justify-content:center;margin:4px 0 0;gap:3px}
+.row-marker.compact .dot{width:8px;height:11px}
+.bay-status{padding:3px 6px;border-radius:4px;background:#60656a;color:#fff}
+.bay-status.free{background:#21784c}
+.bay-status.occupied{background:#ab363e}
+@media(max-width:700px){.with-rows .legend{display:none}}
