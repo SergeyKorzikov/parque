@@ -1,6 +1,6 @@
 {
   "name": "@parque/web",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,6 +14,7 @@
     "test": "node --experimental-strip-types --test src/domain.test.ts"
   },
   "dependencies": {
+    "hls.js": "^1.7.5",
     "maplibre-gl": "6.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

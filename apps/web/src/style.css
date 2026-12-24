@@ -26,3 +26,13 @@
 .mos table{width:100%;text-align:left;border-spacing:0 8px}
 .mos .icon-button{color:inherit}
 .mos .mode-switch button{padding:8px 2px;font-size:12px}
+.street{margin:0 0 12px;font-size:13px;line-height:1.5;color:#dadde2}
+.street p{margin:5px 0;color:#b1b5bb}
+.street-link{padding:8px 4px;text-decoration:underline;text-underline-offset:4px;color:#eee}
+.street input{margin:6px 0}
+.row-marker{padding:10px 14px;background:#17191bf5;border:1px solid #575b60;color:#f6f7f8;border-radius:13px;font:13px/1.55 system-ui;box-shadow:0 5px 20px #0005}
+.row-marker small{color:#c2c5ca}
+.row-dots{display:flex;gap:5px;margin:6px 0}
+.row-dots .dot{width:12px;height:17px;border-radius:3px}
+.row-marker[hidden]{display:none}
+.row-marker{font-family:Arial,sans-serif}
