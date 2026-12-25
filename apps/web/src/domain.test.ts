@@ -100,3 +100,16 @@ test('Metropolia rejects truncated, black and overexposed timestamps',()=>{
     assert.ok(Number.isNaN(metropoliaMinute(img,Date.now())))
   }
 })
+
+import {publicViews} from './publicViews.ts'
+test('public viewing pages never supply an occupancy observation',()=>{
+  assert.ok(publicViews.length>0)
+  assert.equal(new Set(publicViews.map(v=>v.id)).size,publicViews.length)
+  for(const view of publicViews){
+    assert.equal(view.availability,'unknown')
+    assert.ok(isValidCoordinates(view.area))
+    assert.equal(new URL(view.page).protocol,'https:')
+    assert.ok(!view.page.includes('.m3u8'))
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(view.checked))
+  }
+})

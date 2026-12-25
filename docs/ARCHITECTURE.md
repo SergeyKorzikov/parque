@@ -35,3 +35,7 @@ No fees, prediction, server or ML training are introduced at this stage.
 - Mapping data is neither a vehicle observation nor a live feed. Map style updates are independent of real occupancy.
 - Public map hosting has no availability guarantee; a network or WebGL error can block or degrade the map. No tiles are cached for offline use.
 - No location telemetry is collected by parque. The provider receives the ordinary tile requests for the viewed geography, including location-based views when requested. Do not use while driving.
+
+### Public parking viewing pages (0.6.2)
+
+The Moscow map's public viewing layer contains approximate landmark/complex centers and links to publicly advertised viewing pages, with a historical preview check date. It is independent from parking status and from opt-in camera profiles; links are opened only by the user and never initiate automated video requests or count as occupancy observations. Hide the redundant public area marker when its related opt-in profile is connected. The layer is not available in another city or synthetic demo.
