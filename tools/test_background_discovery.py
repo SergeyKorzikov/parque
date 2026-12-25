@@ -159,8 +159,8 @@ class BackgroundDiscoveryTest(unittest.TestCase):
     def test_listing_cache_does_not_cache_live_manifest(self):
         client=PublicCatalog()
         with patch.object(client,'fetch',side_effect=[(200,'page'),(200,'first'),(200,'second')]) as fetch:
-            self.assertEqual(client.fetch_listing(HOD),(200,set(),set()))
-            self.assertEqual(client.fetch_listing(HOD+'#anchor'),(200,set(),set()))
+            self.assertEqual(client.fetch_listing(HOD),(200,set(),{}))
+            self.assertEqual(client.fetch_listing(HOD+'#anchor'),(200,set(),{}))
             self.assertEqual(client.fetch(PUBLIC),(200,'first'))
             self.assertEqual(client.fetch(PUBLIC),(200,'second'))
         self.assertEqual(fetch.call_count,3)

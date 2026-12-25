@@ -281,6 +281,39 @@
       "map_status": "not-connected",
       "coverage": "active construction site, no reliably designated public parking rows",
       "processing_rights": "Public project viewing; automated parking-processing rights unconfirmed."
+    },
+    {
+      "view_id": "cityzen-public-view",
+      "fingerprint": "ca7fa1e75254486355719247604fbe61e9a46f159bea4f82b6c390e2d861dc9a",
+      "provider": "Videocam.Online",
+      "public_listing": "https://cam-world.ru/cams/veb-kamera-tushino-00021558",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "20:59:17",
+        "21:00:47",
+        "21:02:18"
+      ],
+      "evidence": "Three decoded distinct 1920×1080 frames, advancing visible Moscow date/time, changing scenery outside clock strip, different physical view from the prior Citizen construction view. YOLOX-S 1,1,0 vehicle-class detections; automatic row review zero positions.",
+      "map_status": "not-connected",
+      "coverage": "construction panorama; no usable parking rows",
+      "processing_rights": "Public viewing advertised; automated occupancy processing rights not established."
+    },
+    {
+      "view_id": "slava-public-view",
+      "fingerprint": "3fdccfd8479594709e3b779152b0e56002854f3a02e19e6432a7301d22303b46",
+      "provider": "Videocam.Online",
+      "public_listing": "https://youwebcams.org/moskva/zhk-slava/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "21:00:35",
+        "21:02:03"
+      ],
+      "evidence": "First video attempt HTTP 503, subsequent two frames decoded at 1920×1080 with advancing visible date/time and changed imagery outside the clock. Distinct construction/road panorama. First full frame YOLOX-S zero vehicle-class detections.",
+      "map_status": "not-connected",
+      "coverage": "construction/road panorama; no validated parking rows",
+      "processing_rights": "Public viewing advertised; automated occupancy processing rights not established."
     }
   ],
   "historical_audit_not_additive": {
@@ -1646,5 +1679,928 @@
     "verified_unique_total": 20,
     "new_automatic_parking_profiles": 0,
     "note": "293 page visits may include repeat URLs. Address fingerprints do not establish physical camera uniqueness or location. One advancing address is from outside Moscow and another has no independent capture timestamp; other three did not yield two live frames. No additions to map occupancy coverage."
+  },
+  "latest_adapter_audit": {
+    "date": "2026-12-25",
+    "scheduled_root_register": 77,
+    "actual_static_batch": {
+      "checked_at": "2026-12-25T17:58:18.051421+00:00",
+      "roots_checked": 34,
+      "unique_listing_pages_checked": 104,
+      "pages_checked": 143,
+      "candidate_addresses": 27,
+      "player_references": 44,
+      "candidate_kinds": {
+        "hls": 27,
+        "view-only": 8,
+        "player": 36
+      },
+      "manifest_probed": 13,
+      "advancing_manifests": 2,
+      "reviewed_sampled": 0
+    },
+    "page_statuses": {
+      "robots-or-unavailable": 21,
+      "200": 98,
+      "request-error": 23,
+      "301": 1
+    },
+    "player_adapter_counts": {
+      "rutube": 1,
+      "inetcom": 8,
+      "rtsp-me": 3,
+      "ivideon": 7,
+      "videocam": 10,
+      "enforta": 4,
+      "ipeye": 2,
+      "yandex-video": 2,
+      "rtsp-ru": 1,
+      "youtube": 2,
+      "geocam-player": 1,
+      "vk-video": 3
+    },
+    "candidate_records": [
+      {
+        "fingerprint": "00fe61a40b5b17708f14bbadbd60d656b1ab556807e6a984dca98efec79bb687",
+        "provider": "cameras.inetcom.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://world-cam.ru/cams/moscow-webcam-online/live-webcast-of-the-ryazan-prospectus/"
+        ],
+        "transport_status": "first-robots-or-unavailable",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "09ad58f6b2ba5f12c948b0adf521ba8a58efe3e9259c39a8de65c923d9d61aff",
+        "provider": "hls-spb03.timetechnology.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://world-cam.ru/cams/moscow-webcam-online/moscow-city-webcam-of-moscow-online/"
+        ],
+        "transport_status": "first-request-error",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "0d27f12d0b2c0c812da13c9c00516870ecf43e73863fe6ba60ed6eb89ee42fdf",
+        "provider": "rutube.ru",
+        "kind": "view-only",
+        "adapter": "rutube",
+        "status": "player-review",
+        "public_listings": [
+          "https://world-cam.ru/cams/moscow-webcam-online/luggage-in-the-studio-of-radio-mayak/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "0d60ce5dfef6b9df4318948c2192a2966838295b8297c1fdfb2835d9e4062a07",
+        "provider": "cameras.inetcom.ru",
+        "kind": "player",
+        "adapter": "inetcom",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-nizhegorodskaya-ulitsa-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "16cf0a34f14f0c3046c382661841e8abdb3e455ad2cf5ce49528582e4c86600a",
+        "provider": "rtsp.me",
+        "kind": "player",
+        "adapter": "rtsp-me",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/246-profit-web-camera-online-the-official-webcam-granelle-profit"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "1b77de3277678bb9ad427dceabcb59d52cf012ef429101ad5c7bd4e325a611b3",
+        "provider": "cameras.inetcom.ru",
+        "kind": "player",
+        "adapter": "inetcom",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-ulitsa-lyublinskaya-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "2c343a442681a8d930fe809def1a9dc0c885fddce3bb25ab0be2833d8127a487",
+        "provider": "rtsp.me",
+        "kind": "player",
+        "adapter": "rtsp-me",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/306-d1-webcams-online-the-official-web-camera-broadcast-moscow-dmitrovskaya"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "2f144f008ba75f01721e09a6b8c4693d5953895059b4b65429455ed896d16cea",
+        "provider": "open.ivideon.com",
+        "kind": "player",
+        "adapter": "ivideon",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/269-prigorod-lesnoe-webcams-online-samolet-msk-misajlovo"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "344d8f5034258e0c391efc93df7beb17da3b0e8094df8166cc3491f3adb432d0",
+        "provider": "videocam.online",
+        "kind": "player",
+        "adapter": "videocam",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/301-zhk-mod-webcams-online-the-official-web-camera-broadcast-moscow-mod-mr-group-marina-roshcha"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "347ad10621920cdb0e90813a88f53af095159d4023bf7a8b9d7e551bfb9d66fd",
+        "provider": "open.ivideon.com",
+        "kind": "player",
+        "adapter": "ivideon",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/269-prigorod-lesnoe-webcams-online-samolet-msk-misajlovo"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "35a586d4ffc93ef12c1025829d4b584397183756e7d0226c1061509f5abae560",
+        "provider": "video.enforta.ru",
+        "kind": "player",
+        "adapter": "enforta",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/311-level-yuzhnoportovaya-webcams-online-the-official-web-camera-broadcast-moscow-yuzhny-port"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "372327f7f30477a9b8101b9a5acee813f9014ce0201adbd9c5aff32d55cac8a4",
+        "provider": "live-smartln.cdnvideo.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/225-skazochnyj-les-svetlyj-mir-web-camera-online-seven-suns-webcams-skazochnyj-les"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "390581efb9329df45259a3787ec1c5e057b753c6f898ac3e6d08113456f0ecb9",
+        "provider": "open.ivideon.com",
+        "kind": "player",
+        "adapter": "ivideon",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/296-afi-tower-co-living-webcams-online-the-official-web-camera-broadcast-afi-tower-moscow"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "3b609983413bac6f9ce0f5a358505c30e2ef747dac21196d65634b26d6cecc48",
+        "provider": "restreamer.simdev.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/291-izmaylovskiy-park-webcams-online-the-official-web-camera-broadcast-moscow-izmaylovskiy-park-apart-metro-partizanskaya"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "3fdccfd8479594709e3b779152b0e56002854f3a02e19e6432a7301d22303b46",
+        "provider": "rtsp2.videocam.online",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-1-ya-ulitsa-yamskogo-polya-00018295"
+        ],
+        "transport_status": "advancing-manifest",
+        "verified_view_after_followup": true
+      },
+      {
+        "fingerprint": "4148cd3c4df3fd552448fb60bc997bc5b2c2028db00b57631e81833ee94c322a",
+        "provider": "videocam.online",
+        "kind": "player",
+        "adapter": "videocam",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/301-zhk-mod-webcams-online-the-official-web-camera-broadcast-moscow-mod-mr-group-marina-roshcha"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "4165775f5082745546b42c02cb2ab29e282ad3c337997926dd5372dbc8c10ca0",
+        "provider": "cameras.inetcom.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/moskva-2-00020374",
+          "https://world-cam.ru/cams/moscow-webcam-online/ploshchad-slavy-metro-kuzminki-veb-kamera-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": true
+      },
+      {
+        "fingerprint": "41f34b56b107bc1d9b2c16b6558d39601122b7f27ff8d1f80bf6e9d1238dd14b",
+        "provider": "stream3.exdesign.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-zhk-fayv-tauers-00024235"
+        ],
+        "transport_status": "first-robots-or-unavailable",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "49f5d3d3429a7767a859d9b914f7f35e0ffaad3671fe19df3e08e46acaa9e77c",
+        "provider": "video.enforta.ru",
+        "kind": "player",
+        "adapter": "enforta",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/288-microgorod-v-lesu-webcams-online-the-official-web-camera-broadcast-moscow-vlesy-pro-gorod"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "4a88e170dc981219031b703256f2389d3c0fe3bfedbb0875b9cc67a07804ed14",
+        "provider": "videocam.online",
+        "kind": "player",
+        "adapter": "videocam",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/282-paveletskaya-siti-webcams-online-the-official-web-camera-broadcast-moscow-paveleckaya-city"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "4ee72ca71940d359876dac4c6aa9bf238745e843a33fe18596557a667ef3eeea",
+        "provider": "rtsp2.videocam.online",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-metropoliya-00021556"
+        ],
+        "transport_status": "second-request-error",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "4f18bb73178e5b7cc883a26bcf457ded35e07fab3f781f8085c8d43bd514b500",
+        "provider": "ipeye.ru",
+        "kind": "player",
+        "adapter": "ipeye",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/271-zelyonaya-vertikal-webcams-online-annino-moscow"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "50541f7b5a328812b8b3d76ab51228ac5a9f4c3929e6c0addbd45338ecf0b791",
+        "provider": "cameras.inetcom.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/ulitsa-yunyh-lenintsev-00024429"
+        ],
+        "transport_status": "first-robots-or-unavailable",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "5752ef252dfb65c60a34be604bda60217ae50eec125d8038ed72c0a300369606",
+        "provider": "live-smartln.cdnvideo.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/225-skazochnyj-les-svetlyj-mir-web-camera-online-seven-suns-webcams-skazochnyj-les"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "5f12041c993ccc5d5f511a91a887868ad5021c7011f59ddfe0f9997f1cc825ad",
+        "provider": "videocam.online",
+        "kind": "player",
+        "adapter": "videocam",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/281-hide-webcams-online-the-official-web-camera-broadcast-moscow-ttk-ramenka-hide"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "5fc4f66007c667cc7867c8c5a2ca2a1e053c9f9b3868ab5d766f6dd80b4c59f9",
+        "provider": "cameras.inetcom.ru",
+        "kind": "player",
+        "adapter": "inetcom",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-volgogradskiy-prospekt-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "618f626178bc0f85262bafe4aa48d2466c3d5d3bdb515882488c4d66df1cddb2",
+        "provider": "video.enforta.ru",
+        "kind": "player",
+        "adapter": "enforta",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/311-level-yuzhnoportovaya-webcams-online-the-official-web-camera-broadcast-moscow-yuzhny-port"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "6848cc7b02f93c0a3689747dbd6e55b83b8fbba1d4548a5e9e700d618685f7f2",
+        "provider": "cameras.inetcom.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://world-cam.ru/cams/moscow-webcam-online/live-stream-webcam-shosse-entuziastov/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": true
+      },
+      {
+        "fingerprint": "69464c457a150d428340e3f7390fda3635fe1b9626538a8fe22f152cd6196b6c",
+        "provider": "cameras.inetcom.ru",
+        "kind": "player",
+        "adapter": "inetcom",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-ulitsa-yunyh-lenintsev-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "6aa98d389eec4c0ed16d3f4f28fde24ccd8538c24bb367901c3a9029f944d110",
+        "provider": "rtsp2.videocam.online",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/3-y-silikatnyy-proezd-00018298"
+        ],
+        "transport_status": "second-request-error",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "71fe358994f3394793b9cec90404c57c56e9f39e03fd9153ddf0f152d3288a99",
+        "provider": "live-smartln.cdnvideo.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/225-skazochnyj-les-svetlyj-mir-web-camera-online-seven-suns-webcams-skazochnyj-les"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "76268a65350ad3f96424afb95d1ba525055e47f30af2edcc756abbd64dfb4e9c",
+        "provider": "cameras.inetcom.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/ploschad-krestyanskaya-zastava-00024431",
+          "https://world-cam.ru/cams/moscow-webcam-online/peasant-outpost/"
+        ],
+        "transport_status": "first-robots-or-unavailable",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "781ab1b3b91434f4d89a2923df633b4ce86cbab52a8f9771c440ab1225cf487a",
+        "provider": "videocam.online",
+        "kind": "player",
+        "adapter": "videocam",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/282-paveletskaya-siti-webcams-online-the-official-web-camera-broadcast-moscow-paveleckaya-city"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "7e4014e8befbcd13845fea0fd9cb0832f906c70fa8b96a49421b8801025ed31b",
+        "provider": "open.ivideon.com",
+        "kind": "player",
+        "adapter": "ivideon",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/284-level-prichalniy-webcams-online-the-official-web-camera-broadcast-moscow-prichalniy"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "7ee8736c035bfeb332ed33c79e37b3e5cf4ff1555a183ea93f49a5a3b1edf60d",
+        "provider": "restreamer.simdev.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/291-izmaylovskiy-park-webcams-online-the-official-web-camera-broadcast-moscow-izmaylovskiy-park-apart-metro-partizanskaya"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "8436e40f086a0c5b27ea8b2a557478d25ebc35460b5e7a8b9cbe24b0fd170835",
+        "provider": "runtime.strm.yandex.ru",
+        "kind": "view-only",
+        "adapter": "yandex-video",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-ulitsa-marksistskaya-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "849c97462737ae04ada8b57ab8e8ad73e1db202d188f92a367d862f23a9001f5",
+        "provider": "runtime.strm.yandex.ru",
+        "kind": "view-only",
+        "adapter": "yandex-video",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-panorama-goroda-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "87bb952f2c8863b06f36a8ffe6cc5bae4d2b463e2c31079932d37942e5355ee8",
+        "provider": "cameras.inetcom.ru",
+        "kind": "player",
+        "adapter": "inetcom",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-volgogradskiy-prospekt-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "880642d81e2966b190c8bebd736c3d961403da70044bdd1dd10135c5763ac621",
+        "provider": "rtsp.ru",
+        "kind": "player",
+        "adapter": "rtsp-ru",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-ulitsa-vavilova-stoyanka-moskarfinans/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "88bdedf50cde921cc75ec5443bebaa626da637d4eb88279410c42cd74a84c03b",
+        "provider": "cameras.inetcom.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://world-cam.ru/cams/moscow-webcam-online/isolation-of-nizhny-novgorod-street-and-ttc-/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": true
+      },
+      {
+        "fingerprint": "89f69d5838eecb70637a08d54d0e2658e5171c71af2a676d9b88b37ed9f34e97",
+        "provider": "live-smartln.cdnvideo.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/225-skazochnyj-les-svetlyj-mir-web-camera-online-seven-suns-webcams-skazochnyj-les"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "8c287785e2227f1d9b8fafe8b90369cc063ed801e4712f4bf307d0652759981f",
+        "provider": "open.ivideon.com",
+        "kind": "player",
+        "adapter": "ivideon",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/311-level-yuzhnoportovaya-webcams-online-the-official-web-camera-broadcast-moscow-yuzhny-port"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "90b9f5a67e958ab85534102677d9730f6e1516cdd60a46b60d2872c27cc36568",
+        "provider": "28.rxmx.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/ulitsa-minskaya-1-00018297"
+        ],
+        "transport_status": "second-request-error",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "95291ed909cfbd74ca047c76d5891bca3ab43f1290833a89b0d2aa7856cddba3",
+        "provider": "videocam.online",
+        "kind": "player",
+        "adapter": "videocam",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/282-paveletskaya-siti-webcams-online-the-official-web-camera-broadcast-moscow-paveleckaya-city"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "9629d250b1acdb963f8e763622936d16429cb9142ff4841bc2c9c28f16df18b8",
+        "provider": "videocam.online",
+        "kind": "player",
+        "adapter": "videocam",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/281-hide-webcams-online-the-official-web-camera-broadcast-moscow-ttk-ramenka-hide"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "964d131a6a4eb825f792503a52460a89730a6a42c8ad42f97153af405a4a56b9",
+        "provider": "www.youtube.com",
+        "kind": "view-only",
+        "adapter": "youtube",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/301-zhk-mod-webcams-online-the-official-web-camera-broadcast-moscow-mod-mr-group-marina-roshcha"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "a98412585151778ebf29220e64f22f3961afea1a01206a122c83f21a53e1ef16",
+        "provider": "open.ivideon.com",
+        "kind": "player",
+        "adapter": "ivideon",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-zhk-vorontsovskiy/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "af269ae0263122366ae4c2b0a5548fa42c53865eb9fcc3804a9a743e2d10d6ad",
+        "provider": "rtsp2.videocam.online",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-na-2-y-ulitse-mashinostroeniya-00018296"
+        ],
+        "transport_status": "first-request-error",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "afca9205000cd8b65d91a56a1e26abd6054e20a1d0754921c5d6648b4dcc5533",
+        "provider": "www.geocam.ru",
+        "kind": "player",
+        "adapter": "geocam-player",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-panorama-goroda-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "b6b8ed6dfbcc980e2acd8a1c11ab6923b1e87d953c5280507be825afdbdc209a",
+        "provider": "vk.com",
+        "kind": "view-only",
+        "adapter": "vk-video",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/277-novye-vatutinki-webcam-online-the-official-web-camera-broadcast-kvartal-centralnyj-mikrorajon-2-1-2-2"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "b9f6ad6893080b27eeb5889401c4b4bb970ff560e0e90761bda126159102e0c3",
+        "provider": "cameras.inetcom.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/ulitsa-akademika-skryabina-00024428"
+        ],
+        "transport_status": "first-robots-or-unavailable",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "bdfed7cf4c563ae87a05fcb32967b8516179cbc5ece8c07f7ae5ab9becda6807",
+        "provider": "www.youtube.com",
+        "kind": "view-only",
+        "adapter": "youtube",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/304-aviatika-dom-webcams-online-construction-progress-moscow-aviatika"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "c13e86292b301a88f617be1de1dd23bb14ef366f0da4579fefd55c495f327959",
+        "provider": "cam.indikom.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-6-y-korpus-kommunarka-00020165"
+        ],
+        "transport_status": "first-request-error",
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "c491e6dc45c77dfc775e2e37cb4adae2f2a2379b3472da1e2aeafb271bc68825",
+        "provider": "videocam.online",
+        "kind": "player",
+        "adapter": "videocam",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/301-zhk-mod-webcams-online-the-official-web-camera-broadcast-moscow-mod-mr-group-marina-roshcha"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "c56c486e805327b7f07c1d00edaaf4971bd6ec09ee2f8f25445453482cfb165a",
+        "provider": "restreamer.simdev.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/291-izmaylovskiy-park-webcams-online-the-official-web-camera-broadcast-moscow-izmaylovskiy-park-apart-metro-partizanskaya"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "c63b8999f5a123b01fad6385245faf55c4c09ced5401a1ecd03e0f167780d9e7",
+        "provider": "vkvideo.ru",
+        "kind": "view-only",
+        "adapter": "vk-video",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/277-novye-vatutinki-webcam-online-the-official-web-camera-broadcast-kvartal-centralnyj-mikrorajon-2-1-2-2"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "c7b012a75c2a70230b0d8d9c29447b106627b60ded9e1b84edc455b22a6246da",
+        "provider": "live-smartln.cdnvideo.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/225-skazochnyj-les-svetlyj-mir-web-camera-online-seven-suns-webcams-skazochnyj-les"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "c977c6b455a34880bc26759dc188e62e7572e6ddc666a50d5df0f2cec1e643ae",
+        "provider": "cameras.inetcom.ru",
+        "kind": "player",
+        "adapter": "inetcom",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-ploschad-slavy-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "ca7fa1e75254486355719247604fbe61e9a46f159bea4f82b6c390e2d861dc9a",
+        "provider": "rtsp2.videocam.online",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "candidate",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-tushino-00021558"
+        ],
+        "transport_status": "advancing-manifest",
+        "verified_view_after_followup": true
+      },
+      {
+        "fingerprint": "d1d91841f7df4adc9c898c363662f81df5f9893b8f4560b588ca1b9818aef95b",
+        "provider": "cameras.inetcom.ru",
+        "kind": "player",
+        "adapter": "inetcom",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-ploschad-krestyanskaya-zastava-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "d21c57b8caa5438d8fdb740f42eb7e744ad530f841df30389290370e2598c521",
+        "provider": "cameras.inetcom.ru",
+        "kind": "player",
+        "adapter": "inetcom",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-volgogradskiy-prospekt-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "d3d9331aff9e066313962ca0c4ee81df9caae5c77341e27744cf3a41ee217e95",
+        "provider": "video.enforta.ru",
+        "kind": "player",
+        "adapter": "enforta",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/288-microgorod-v-lesu-webcams-online-the-official-web-camera-broadcast-moscow-vlesy-pro-gorod"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "d54c96a15dba4b7f98065b00979e070feaded2bae4fcc33678bfae53c2367847",
+        "provider": "open.ivideon.com",
+        "kind": "player",
+        "adapter": "ivideon",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/284-level-prichalniy-webcams-online-the-official-web-camera-broadcast-moscow-prichalniy"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "d68c5a34cdb58c748119230a62e1d73a71443a02d4bd986e1794ade363a649e6",
+        "provider": "ipeye.ru",
+        "kind": "player",
+        "adapter": "ipeye",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/304-aviatika-dom-webcams-online-construction-progress-moscow-aviatika"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "d7df708da80490472cff4de9d11b408c28dac32becc1bb4e19ee78ea80b2945b",
+        "provider": "live-smartln.cdnvideo.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/225-skazochnyj-les-svetlyj-mir-web-camera-online-seven-suns-webcams-skazochnyj-les"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "db837481a076455f1447e036e1e1e649901b4cc55993a7d2799804284bb6a528",
+        "provider": "flow.rxmx.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-panorama-goroda-onlayn/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "e253ec244ac969a2cb7a79f74009174264ec3b56e5c1e606e4df3fb2aa2bc459",
+        "provider": "live-smartln.cdnvideo.ru",
+        "kind": "hls",
+        "adapter": "direct-hls",
+        "status": "provider-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/225-skazochnyj-les-svetlyj-mir-web-camera-online-seven-suns-webcams-skazochnyj-les"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "e29e3c50777e541fc881027dc4db935e88542536f411e84a4252f657ac6c6a2e",
+        "provider": "videocam.online",
+        "kind": "player",
+        "adapter": "videocam",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/282-paveletskaya-siti-webcams-online-the-official-web-camera-broadcast-moscow-paveleckaya-city"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "e97ad19f5a2241d3d0e93e17024380f8c2254574bc5e3ebdce3d395081322ec6",
+        "provider": "videocam.online",
+        "kind": "player",
+        "adapter": "videocam",
+        "status": "player-review",
+        "public_listings": [
+          "https://podmoscowe.ru/veb-kamery-moskvy-marina-roscha-zhk-mod/"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "f492cec043704033a4ebc2e796b643ecf920c142ab9b506d4c5bd302b82dcb9a",
+        "provider": "rtsp.me",
+        "kind": "player",
+        "adapter": "rtsp-me",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/246-profit-web-camera-online-the-official-webcam-granelle-profit"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      },
+      {
+        "fingerprint": "f93c2b789ab85f13d993f4554785585957f8b00c0fd9f936c6652abd29b21b8e",
+        "provider": "vk.com",
+        "kind": "view-only",
+        "adapter": "vk-video",
+        "status": "player-review",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/277-novye-vatutinki-webcam-online-the-official-web-camera-broadcast-kvartal-centralnyj-mikrorajon-2-1-2-2"
+        ],
+        "transport_status": null,
+        "verified_view_after_followup": false
+      }
+    ],
+    "new_live_views": 2,
+    "verified_unique_total": 22,
+    "new_automatic_parking_profiles": 0,
+    "full_frame_review": {
+      "cityzen": {
+        "frames": 3,
+        "detected_vehicle_counts": [
+          1,
+          1,
+          0
+        ],
+        "proposed_rows": 0,
+        "proposed_positions": 0
+      },
+      "slava": {
+        "decoded_frames": 2,
+        "first_full_frame_vehicle_count": 0,
+        "proposed_rows": 0,
+        "note": "Three independently timed frames required for automatic review."
+      }
+    },
+    "rendered_dom_local": "Browser binary absent; Playwright download failed ECONNRESET. Browser fixture and bounded rendered-listing job added to GitHub Actions; no local rendered result claimed.",
+    "operator_audit": {
+      "svo": "Official public availability website, Moscow region outside the city. Raw response exposed parking display data but not a verified current free-count timestamp. Link to official chart, no redistribution of counts.",
+      "a1": "Public booking inventory pages; timestamp and physical measurement semantics unverified. Invalid count (available>total) observed."
+    },
+    "note": "27 HLS addresses and 44 public player references in the targeted batch are different classes of leads, not 71 distinct cameras. Unknown providers and view-only platforms are not downloaded. Verified count added only after repeated independent decoded frames."
   }
 }

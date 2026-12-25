@@ -63,7 +63,7 @@ export function App() {
   const [retry, setRetry] = useState(0)
   const [geoMessage, setGeoMessage] = useState('')
   const [locating, setLocating] = useState(false)
-  const [discovery,setDiscovery]=useState<number|null>(()=>location.hash==="#parking"?0:location.hash==="#satellite"?1:null)
+  const [discovery,setDiscovery]=useState<number|null>(()=>location.hash==="#parking"?0:location.hash==="#satellite"?1:location.hash==="#operators"?2:null)
   const [about, setAbout] = useState(false)
   const [sheetExpanded, setSheetExpanded] = useState(false)
   const map = useRef<MapHandle>(null)
@@ -205,7 +205,7 @@ export function App() {
               <button className="street-link">Connect</button> <button type="button" className="street-link" onClick={()=>{setConnect(false);setError(false)}}>Cancel</button>
             </form>:<button className="street-link" onClick={()=>setConnect(true)}>Connect a parking camera</button>)}
           </div>}
-          {!demo&&!sg&&<button className="dest" onClick={()=>setDiscovery(0)}>Park &amp; Ride · Satellite view</button>}
+          {!demo&&!sg&&<button className="dest" onClick={()=>setDiscovery(0)}>Park &amp; Ride · Operator data · Satellite</button>}
           {!demo&&!sg&&<select aria-label="Moscow destinations" className="dest" value="" onChange={e=>{
             const [lng,lat]=e.target.value.split(',').map(Number)
             choose(null);map.current?.fly([lng,lat],16)
