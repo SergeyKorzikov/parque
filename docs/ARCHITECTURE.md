@@ -39,3 +39,7 @@ No fees, prediction, server or ML training are introduced at this stage.
 ### Public parking viewing pages (0.6.2)
 
 The Moscow map's public viewing layer contains approximate landmark/complex centers and links to publicly advertised viewing pages, with a historical preview check date. It is independent from parking status and from opt-in camera profiles; links are opened only by the user and never initiate automated video requests or count as occupancy observations. Hide the redundant public area marker when its related opt-in profile is connected. The layer is not available in another city or synthetic demo.
+
+### Multi-root discovery and daylight layout calibration (0.6.3)
+
+The scheduled catalog discovery rotates five roots per hour, with 34 independently sourced public roots including twelve district search scopes. Each root has a bounded page count and shared robots cache; fingerprints deduplicate across roots in the same run. The durable verified ledger is independent of all candidate reports. Search scope is not proof of a camera's coordinates. The same reviewed opt-in camera profiles now use separate day and night scene signatures, and the browser resamples transiently unreadable frames in a bounded window rather than replacing capture times. The row model still requires classifier agreement and freshness. A larger verified row layout is displayed compactly at city zoom. No automatic free-bay, camera or legal-space claim is inferred from a detected vehicle row.

@@ -217,6 +217,38 @@
       "map_status": "not-connected",
       "coverage": "construction site, no usable rows",
       "processing_rights": "Public viewing only; no permission for automated parking processing established."
+    },
+    {
+      "view_id": "symphony34-additional-view",
+      "fingerprint": "2b4d9748843b5a8709b087018f247c5403a6c6254a0259fdbf3ab407192e210f",
+      "provider": "Videocam Online official project listing",
+      "public_listing": "https://videocam.online/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "11:07:26",
+        "11:08:58"
+      ],
+      "evidence": "Two decoded distinct 1920x1080 frames from published provider player, advancing current Moscow clock and changed scene pixels outside clock strip, visually distinct from the previous verified ledger.",
+      "map_status": "not-connected",
+      "coverage": "distant construction/road panorama",
+      "processing_rights": "Public viewing advertised; automatic parking processing authorization and suitable rows not established."
+    },
+    {
+      "view_id": "seliger-city-additional-view",
+      "fingerprint": "74d4bf2808114225d9db49f2faefb29ec7a0e81fd93df5f90a5767bc9c5703cc",
+      "provider": "Videocam Online official project listing",
+      "public_listing": "https://videocam.online/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "11:07",
+        "11:09"
+      ],
+      "evidence": "Two decoded distinct 1920x1080 frames from published provider player, advancing current Moscow clock and changed scene pixels outside clock strip, visually distinct from the previous verified ledger.",
+      "map_status": "not-connected",
+      "coverage": "construction panorama",
+      "processing_rights": "Public viewing advertised; automatic parking processing authorization and suitable rows not established."
     }
   ],
   "historical_audit_not_additive": {
@@ -384,5 +416,31 @@
     "additional_verified_parking_profiles": 0,
     "manual_viewing_pages_added": 2,
     "note": "Daylight recheck, not additive to prior candidate upper bound. A decoded feed can be a duplicate, clock can be untrusted, a construction or non-parking panorama cannot yield parking observations. Metropolia street view decoded twice without a verified capture clock; Glory Square previously verified by two timestamps. The new map links are public viewing pages, both availability unknown."
+  },
+  "latest_expansion_review": {
+    "date": "2026-12-25",
+    "district_search_scopes": 12,
+    "scheduled_roots": 34,
+    "scheduled_roots_per_hour": 5,
+    "source_page_audit": {
+      "attempted_page_roots": 19,
+      "public_provider_player_attempts": 8,
+      "provider_hls_addresses": 9,
+      "provider_decoded_addresses": 3,
+      "new_verified_unique_views": 2
+    },
+    "district_catalog_probe": {
+      "attempted_scopes": 12,
+      "robots_or_unavailable_scopes": 12,
+      "new_verified_video_from_district_roots": 0
+    },
+    "approved_profiles": 4,
+    "reviewed_image_positions_before": 24,
+    "reviewed_image_positions_after": 38,
+    "new_positions": {
+      "metropolia": 13,
+      "bay": 1
+    },
+    "evidence": "YOLOX-S stationary row discovery on three distinct frames across minutes and independent PyTorch-exported crop classifier at >=0.95 plus edge threshold on all three; visual row review and overlap rejection. All positions remain area estimates, not legal or georeferenced individual bays. Existing four sources decoded during the repeated daylight check, their day/night reference mismatch was identified and daylight references verified; intermittent timeouts remain. Glory Square returned 503 on repeated attempts. No new automated camera profile was validated."
   }
 }

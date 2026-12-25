@@ -21,11 +21,44 @@ from moscow_catalog import ROOTS, parse
 
 HOD = 'https://www.hodstroitelstva.ru/spb/construction-photos'
 ZEL = 'https://camrealtime.ru/zelenograd-veb-kamery/'
-SOURCES = [*PAGES, INDEX, *ROOTS, HOD, ZEL]
+# District entry points verified as public catalogue pages; district labels
+# describe the search scope, NEVER the geolocation of an individual feed.
+DISTRICT_ROOTS = {
+    'CAO': 'https://www.geocam.ru/in/tcao/sights/',
+    'SAO': 'https://www.geocam.ru/in/sao/',
+    'SVAO': 'https://www.geocam.ru/in/severny-district/',
+    'VAO': 'https://www.geocam.ru/in/vao/',
+    'YUVAO': 'https://www.geocam.ru/in/yuvao/squares/',
+    'YUAO': 'https://www.geocam.ru/in/yuao/city-views/',
+    'YUZAO': 'https://www.geocam.ru/in/yuzao/',
+    'ZAO': 'https://www.geocam.ru/in/mozhaysky-district/',
+    'SZAO': 'https://www.geocam.ru/in/szao/',
+    'ZELAO': ZEL,
+    'TAO': 'https://www.geocam.ru/in/tao/',
+    'NAO': 'https://www.geocam.ru/in/nao/',
+}
+CAM_WORLD = 'https://cam-world.ru/geo/europe/russia/moskva'
+VENDOR = 'https://videocam.online/'
+ADDITIONAL_ROOTS = [
+    CAM_WORLD, 'https://gidcam.ru/city/moscow',
+    'https://webcamworld.ru/city/ru/moscow/',
+    'https://mosfo.ru/web-cam.html',
+    VENDOR, 'https://mirapolis.city/',
+    'https://business.level.ru/projects/vojkovskaya/',
+    'https://mosco.life/progress',
+    'https://riverpark-kutuzovskiy.ru/info/onlinecam/',
+    'https://lunar.moscow/construction',
+    'https://novostroycity.ru/novostroiki/webcams/moskva-a101',
+    'https://novostroycity.ru/novostroiki/webcams/dom-v-kuskovo',
+]
+SOURCES = list(dict.fromkeys([*PAGES, INDEX, *ROOTS, HOD, ZEL,
+                            *DISTRICT_ROOTS.values(), *ADDITIONAL_ROOTS]))
+SCOPES = {url: district for district, url in DISTRICT_ROOTS.items()}
 PROFILE_FILE = Path(__file__).resolve().parents[1] / 'apps/web/src/views.ts'
 USER_AGENT = 'parque-public-catalog-check/1.0'
 MAX_BYTES = 5_000_000
 MAX_PAGES = 40
+MAX_ROOTS = 5
 
 
 def key(s):
@@ -41,6 +74,24 @@ def extract(url, html):
         u = urljoin(url, a['href']).split('#')[0]
         if host == 'youwebcams.org' and re.fullmatch(r'https://youwebcams\.org/moskva/[^/?#]+/', u):
             links.add(u)
+        if host == 'cam-world.ru' and re.fullmatch(r'https://cam-world\.ru/cams/[^/?#]+', u):
+            title = a.get_text(' ', strip=True)
+            # Only advertised HLS entries with an outdoor/transport description.
+            if 'HLS' in title and any(term in title.lower() for term in
+                    ('жилой', 'жилого', 'жк', 'площадь', 'улица', 'улиц', 'проезд',
+                     'шоссе', 'проспект', 'строитель', 'пересеч', 'парк')):
+                links.add(u)
+        if host == 'www.geocam.ru' and re.fullmatch(r'https://www\.geocam\.ru/(online|en/online)/[a-z0-9-]+/', u):
+            title = a.get_text(' ', strip=True).lower()
+            if any(term in title for term in ('парков', 'площадь', 'улиц', 'проспект',
+                     'шоссе', 'стройк', 'панорам', 'жк', 'комплекс')):
+                links.add(u)
+        if url == VENDOR and urlsplit(u).hostname == 'videocam.online' and urlsplit(u).path == '/Object/mrgroup.php':
+            # The provider explicitly advertises project viewing pages here.
+            # Reject links from outside the Moscow entries and never guess IDs.
+            card=a.find_parent('div', class_='elementor-container')
+            if card is not None and card.get_text(' ',strip=True).startswith('Москва '):
+                links.add(u)
         if host in ('www.hodstroitelstva.ru', 'hodstroitelstva.ru') and re.fullmatch(r'https://(?:www\.)?hodstroitelstva\.ru/spb/(?:index\.php/)?construction-photos/\d+-[a-z0-9-]+', u):
             links.add(u.replace('https://hodstroitelstva.ru/', 'https://www.hodstroitelstva.ru/'))
     return links, feeds
@@ -147,31 +198,75 @@ def batch(root, browser, reviewed, limit=MAX_PAGES, video_check=False, cycle=0):
     }
 
 
+def schedule_roots(hour, count, size=None):
+    size = len(SOURCES) if size is None else size
+    if not 1 <= count <= min(MAX_ROOTS, size):
+        raise ValueError('invalid number of roots')
+    return [((hour*count+i)%size, (hour*count+i)//size) for i in range(count)]
+
+
+def merge_batches(batches):
+    """Deduplicate addresses across catalogues; never increase verified count."""
+    entries={}
+    for report in batches:
+        for row in report['candidates']:
+            fp=row['fingerprint']
+            if fp not in entries:
+                entries[fp]={**row, 'catalogs':[row['catalog']]}
+            else:
+                prev=entries[fp]
+                if row['catalog'] not in prev['catalogs']:
+                    prev['catalogs'].append(row['catalog'])
+                if row.get('sample_status') or (row['status']=='reviewed-profile' and prev['status']!='reviewed-profile'):
+                    catalogs=prev['catalogs']
+                    prev.update(row, catalogs=catalogs)
+    return {
+        'catalog_batches': [{k:v for k,v in item.items() if k!='candidates'} for item in batches],
+        'pages_checked': sum(item['pages_checked'] for item in batches),
+        'candidate_addresses': len(entries),
+        'reviewed_sampled': sum('sample_status' in entry for entry in entries.values()),
+        'candidates': sorted(entries.values(), key=lambda e:e['fingerprint']),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--catalog', type=int)
-    parser.add_argument('--pages', type=int, default=MAX_PAGES)
+    parser.add_argument('--catalog', type=int, help='One catalog index; overrides multi-root rotation')
+    parser.add_argument('--roots', type=int, default=4, help='Catalog roots per hourly run')
+    parser.add_argument('--pages', type=int, default=12, help='Page limit per catalog')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--video-check', action='store_true')
     args = parser.parse_args()
     if not 1 <= args.pages <= MAX_PAGES:
         parser.error(f'pages must be between 1 and {MAX_PAGES}')
-    now = datetime.now(timezone.utc)
-    # Hourly rotation; no need for an always-running server.
-    hour = int(now.timestamp() // 3600)
-    idx = (hour if args.catalog is None else args.catalog) % len(SOURCES)
-    cycle = hour // len(SOURCES) if args.catalog is None else 0
-    reviewed = set(re.findall(r"fingerprint:'([a-f0-9]{64})'", PROFILE_FILE.read_text()))
-    report = {
-        'schema': 1,
-        'checked_at': now.isoformat(),
-        "cycle": cycle,
-        **batch(SOURCES[idx], PublicCatalog(), reviewed, args.pages, args.video_check, cycle),
-    }
+    if not 1 <= args.roots <= MAX_ROOTS:
+        parser.error(f'roots must be between 1 and {MAX_ROOTS}')
+    now=datetime.now(timezone.utc)
+    hour=int(now.timestamp() // 3600)
+    reviewed=set(re.findall(r"fingerprint:'([a-f0-9]{64})'", PROFILE_FILE.read_text()))
+    if args.catalog is not None:
+        plan=[(args.catalog % len(SOURCES),0)]
+    else:
+        plan=schedule_roots(hour,args.roots)
+    client=PublicCatalog()
+    reports=[]
+    sampled=set()
+    for index,cycle in plan:
+        root=SOURCES[index]
+        report=batch(root,client,reviewed-sampled,args.pages,args.video_check,cycle)
+        report['search_scope']=SCOPES.get(root,'Moscow / location review required')
+        report['cycle']=cycle
+        for row in report['candidates']:
+            if row['fingerprint'] in reviewed:
+                row['status']='reviewed-profile'
+            if 'sample_status' in row:
+                sampled.add(row['fingerprint'])
+        reports.append(report)
+    summary=merge_batches(reports)
+    report={'schema':2,'checked_at':now.isoformat(),'roots_checked':len(reports),**summary}
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=2) + '\n')
-    print(json.dumps({k: v for k, v in report.items() if k != 'candidates'}))
-
+    args.out.write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in report.items() if k!='candidates'}))
 
 if __name__ == '__main__':
     main()

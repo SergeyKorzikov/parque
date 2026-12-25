@@ -259,7 +259,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
     const remove=props.live.map(({profile,reading})=>{
       const area=profile.area
       const badge=document.createElement('button')
-      badge.className='row-marker'
+      badge.className=profile.boxes.length>10?'row-marker dense':'row-marker'
       badge.type='button'
       badge.addEventListener('click',e=>{
         e.stopPropagation()
@@ -269,6 +269,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       caption.textContent=profile.name
       caption.title='Approximate area'
       const text=document.createElement('div')
+      text.className='row-count'
       text.textContent=reading?reading.states.filter(s=>s==='occupied').length+' of '+profile.boxes.length+' likely occupied':'Availability unknown'
       const dots=document.createElement('div')
       dots.className='row-dots'
@@ -323,7 +324,12 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       link.append(name,label)
       link.addEventListener('click',e=>e.stopPropagation())
       const marker=new maplibregl.Marker({element:link,anchor:'center'}).setLngLat(view.area).addTo(map)
-      const scale=()=>{link.hidden=map.getZoom()>15}
+      const scale=()=>{
+        const compact=map.getZoom()<11
+        link.hidden=map.getZoom()>15
+        link.classList.toggle('compact',compact)
+        marker.setOffset(compact?[0,40]:[0,0])
+      }
       scale()
       map.on('zoom',scale)
       return ()=>{map.off('zoom',scale);marker.remove()}
