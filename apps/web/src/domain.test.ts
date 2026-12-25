@@ -143,3 +143,22 @@ test('daytime reviewed row additions remain approximate positions, not legal bay
     }
   }
 })
+
+import {clockGlyphs} from './clock.ts'
+test('City Bay overlay reads independently on dark and bright backgrounds, rejects stale or absent text',()=>{
+  const now=Date.UTC(2026,11,25,8,9,20)
+  const text='251220261109'
+  const offsets=[254,272,308,326,362,380,398,416,452,470,506,524]
+  for(const background of [20,224]){
+    const frame=new Uint8Array(302*24).fill(background)
+    for(let i=0;i<offsets.length;i++)for(let y=0;y<22;y++)for(let x=0;x<18;x++){
+      if(clockGlyphs[Number(text[i])][y]&(1<<x))
+        frame[(y+1)*302+offsets[i]-250+x]=255
+    }
+    assert.equal(cameraMinute(frame,now),Date.UTC(2026,11,25,8,9))
+    assert.ok(Number.isNaN(cameraMinute(frame,now+300000)))
+  }
+  for(const bad of [new Uint8Array(0),new Uint8Array(302*24).fill(255),new Uint8Array(302*24).fill(225)]){
+    assert.ok(Number.isNaN(cameraMinute(bad,now)))
+  }
+})
