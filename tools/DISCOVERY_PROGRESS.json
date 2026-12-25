@@ -25,6 +25,70 @@
       "fingerprint": "d4b0367fa4125508092886ec9308f4ecdf966eac0d30eef6793de5a9f1347945",
       "evidence": "PR 12 and 0.6.1 mobile test, 2026-12-24 UTC",
       "map_status": "area-estimate"
+    },
+    {
+      "view_id": "highway-enthusiasts",
+      "fingerprint": "6848cc7b02f93c0a3689747dbd6e55b83b8fbba1d4548a5e9e700d618685f7f2",
+      "provider": "Inetcom City Observer",
+      "public_listing": "https://vits.tv/ru/cam/enthusiasts-highway-moscow/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "09:33:17",
+        "09:36:32"
+      ],
+      "evidence": "Two decoded images, visibly different views from other profiles, advancing on-screen timestamps, changed imagery outside clock strip.",
+      "map_status": "not-connected",
+      "coverage": "road-traffic",
+      "processing_rights": "Public viewing advertised; reuse/automated parking processing terms not established."
+    },
+    {
+      "view_id": "glory-square",
+      "fingerprint": "4165775f5082745546b42c02cb2ab29e282ad3c337997926dd5372dbc8c10ca0",
+      "provider": "Inetcom City Observer",
+      "public_listing": "https://vits.tv/ru/cam/glory-square-moscow/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "09:33:31",
+        "09:36:15"
+      ],
+      "evidence": "Two decoded images, visibly different views from other profiles, advancing on-screen timestamps, changed imagery outside clock strip.",
+      "map_status": "not-connected",
+      "coverage": "parking-row-candidate",
+      "processing_rights": "Public viewing advertised; reuse/automated parking processing terms not established."
+    },
+    {
+      "view_id": "lyublinskaya-street",
+      "fingerprint": "d9104140b33b1a577ffe7c8b5df9fe2a6eb7579544f755c0491e4a61f0e705b7",
+      "provider": "Inetcom City Observer",
+      "public_listing": "https://vits.tv/ru/cam/lyublinskaya-street-moscow/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "09:33:30",
+        "09:34:47"
+      ],
+      "evidence": "Two decoded images, visibly different views from other profiles, advancing on-screen timestamps, changed imagery outside clock strip.",
+      "map_status": "not-connected",
+      "coverage": "road-traffic",
+      "processing_rights": "Public viewing advertised; reuse/automated parking processing terms not established."
+    },
+    {
+      "view_id": "nizhegorodskaya-street",
+      "fingerprint": "88bdedf50cde921cc75ec5443bebaa626da637d4eb88279410c42cd74a84c03b",
+      "provider": "Inetcom City Observer",
+      "public_listing": "https://vits.tv/ru/cam/nizhegorodskaya-street-moscow/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "09:33:40",
+        "09:35:12"
+      ],
+      "evidence": "Two decoded images, visibly different views from other profiles, advancing on-screen timestamps, changed imagery outside clock strip.",
+      "map_status": "not-connected",
+      "coverage": "road-traffic",
+      "processing_rights": "Public viewing advertised; reuse/automated parking processing terms not established."
     }
   ],
   "historical_audit_not_additive": {
@@ -55,6 +119,18 @@
     {
       "source": "CamRealtime, YouWebcams, NovostroyCity, WorldCam, Webcam-Oko, Vits",
       "status": "previous-hls-audit"
+    },
+    {
+      "source": "Inetcom City Observer",
+      "public_page": "https://cameras.inetcom.ru/",
+      "status": "public-viewing; processing-terms-review",
+      "review": "Four verified distinct public views from Vits catalogue recheck; no direct HLS URLs published in operator root HTML."
+    },
+    {
+      "source": "Moscow ECHD",
+      "public_page": "https://www.mos.ru/upload/documents/files/6782/RDot0104202564-16-131_24.pdf",
+      "status": "regulated-access; no verified free bulk video API",
+      "review": "Official document describes permanent access and selected official public broadcasts under Window to City. No inference of open citywide stream permission."
     }
   ],
   "most_recent_catalog_batch": {
@@ -157,6 +233,13 @@
       "c86a47bb70b6ee4b61351e2254de805d6006d40970250387852f2616f259d1b8",
       "d9104140b33b1a577ffe7c8b5df9fe2a6eb7579544f755c0491e4a61f0e705b7"
     ],
-    "new_verified_unique_streams": 0
+    "new_verified_unique_streams": 4,
+    "decoded_recheck": {
+      "attempted_addresses": 6,
+      "decoded_addresses": 4,
+      "http_404": 2,
+      "new_individually_confirmed_views": 4,
+      "note": "Some addresses were previously candidates; four distinct Moscow views demonstrated moving timestamp and scene changes. They are counted once against the conservative ledger, not added to the historical upper bound."
+    }
   }
 }

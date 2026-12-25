@@ -68,3 +68,11 @@ To reproduce a batch with local dependencies installed:
     python -m unittest discover -s tools
 
 The report is an input for the next discovery/review run. The scheduled workflow does not itself publish newly found camera links or claim parking availability.
+
+### 25 Dec 2026 UTC, repeat live checks
+
+Six HLS addresses from public Moscow listings were sampled locally. Two returned 404 and four decoded. In separate samples all four decoded views had advancing, current Moscow clock overlays and changed scenery outside the timestamp strip. They are distinct from the four existing map profiles. Their individually documented fingerprints and capture times are recorded in DISCOVERY_PROGRESS.json. This establishes a conservative total of eight verified unique Moscow live views (four of which are map profiles), and is not additive to the historical upper bound of 46.
+
+The recovered Glory Square view visibly includes parked vehicle rows. YOLOX-S on the first full frame identified 74 vehicle-class detections across the scene; that count includes road traffic and is not an occupancy estimate. A second live frame was decoded; a third retrieval returned 503. No three-frame stationary-row validation, exact legal bay geometry, or permission for automatic parking processing was established. The three other verified Inetcom views are primarily road views. No additional parking profile is published for these four.
+
+Official source [Inetcom City Observer](https://cameras.inetcom.ru/) describes public outdoor viewing. The provider homepage did not expose direct HLS links in the HTML, and explicit permission for automated parking analysis was not found. The [Moscow ECHD access document](https://www.mos.ru/upload/documents/files/6782/RDot0104202564-16-131_24.pdf#page=3) describes regulated permanent access and specific official public broadcasts; it does not establish a free bulk camera feed. Keep searching newly advertised public sources. The scheduled workflow passed the PR job and produced a sanitized report, and PR 13 was merged.
