@@ -1,4 +1,5 @@
 import type {Live} from './useRow'
+import {publicViews} from './publicViews'
 import {SG} from './hdb'
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
@@ -303,5 +304,31 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
     })
     return ()=>remove.forEach(fn=>fn())
   },[props.live])
+  const connectedProfileIds=props.live.map(row=>row.profile.id).sort().join(',')
+  useEffect(()=>{
+    const map=mapRef.current
+    if(!map||props.sg||props.mode==='demo'||!props.layers.coverage)return
+    const markers=publicViews.filter(view=>!connectedProfileIds.split(',').includes(view.relatedProfile??'invalid')).map(view=>{
+      const link=document.createElement('a')
+      link.className='public-view-marker'
+      link.href=view.page
+      link.target='_blank'
+      link.rel='noopener noreferrer'
+      link.setAttribute('aria-label',view.name+' public view (opens source; availability unknown)')
+      link.title='Opens public viewing page · availability unknown'
+      const name=document.createElement('strong')
+      name.textContent=view.name+' ↗'
+      const label=document.createElement('small')
+      label.textContent='Public view · Unknown'
+      link.append(name,label)
+      link.addEventListener('click',e=>e.stopPropagation())
+      const marker=new maplibregl.Marker({element:link,anchor:'center'}).setLngLat(view.area).addTo(map)
+      const scale=()=>{link.hidden=map.getZoom()>15}
+      scale()
+      map.on('zoom',scale)
+      return ()=>{map.off('zoom',scale);marker.remove()}
+    })
+    return ()=>markers.forEach(remove=>remove())
+  },[props.sg,props.mode,props.layers.coverage,connectedProfileIds])
   return <div className="map-canvas"  ref={element} aria-label="Interactive global parking map" />
 })

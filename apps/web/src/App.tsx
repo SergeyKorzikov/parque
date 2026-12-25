@@ -1,6 +1,7 @@
 import {type Live,identify} from './useRow'
 import {Camera,useCollector} from './registry'
 import {profiles} from './views'
+import {publicViews} from './publicViews'
 import {Moscow} from './Moscow'
 import {useHdb} from './useHdb'
 import {label} from './hdb'
@@ -214,8 +215,16 @@ export function App() {
           <div className="layer-list">
             <LayerToggle label="Parking map" description={sg?'HDB facilities':demo ? 'Simulated spaces' : 'Parking locations'} enabled={layers.discovery} onChange={() => toggleLayer('discovery')}/>
             {(sg || demo) && <LayerToggle label="Parking availability" description={sg?'Reported counts · cars only':demo ? 'Simulated last-known states' : 'No verified observations'} enabled={layers.availability} onChange={() => toggleLayer('availability')}/>}
-            {demo && <LayerToggle label="Observation coverage" description={demo ? 'Illustrative footprint' : 'No monitored areas'} enabled={layers.coverage} onChange={() => toggleLayer('coverage')}/>}
+            {!sg && <LayerToggle label={demo?"Observation coverage":"Public parking views"} description={demo?"Illustrative footprint":"Source pages · availability unknown"} enabled={layers.coverage} onChange={() => toggleLayer('coverage')}/>}
           </div>
+          {!sg&&!demo&&layers.coverage&&<section className="coverage-card" aria-label="Public parking views">
+            <div className="coverage-heading">Public parking views</div>
+            {publicViews.map(view=><div className="public-view-row" key={view.id}>
+              <button className="street-link" onClick={()=>map.current?.fly(view.area,14)}>{view.name}</button>
+              <a href={view.page} target="_blank" rel="noopener noreferrer">Open view ↗</a>
+              <small>Availability unknown · preview checked {view.checked}</small>
+            </div>)}
+          </section>}
           {demo && <section className="coverage-card">
             <div className="coverage-heading"><span className="coverage-symbol"><span/></span><span>Simulated area</span></div>
             <p>All spaces in this area are fictional.</p>

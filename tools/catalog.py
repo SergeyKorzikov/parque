@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urljoin,urlsplit
 from pathlib import Path
 from hashlib import sha256
+from datetime import datetime, timezone, timedelta
 import argparse,json,re,subprocess,time
 import requests
 from bs4 import BeautifulSoup
@@ -49,6 +50,41 @@ def discover():
     print(json.dumps(dict(pages=len(urls),failed=failures,links=len(found))),flush=True)
     return found
 
+def media_segments(body):
+    """Return exact media segment URLs and playlist timeline times.
+    A valid program date is playlist evidence, not proof of the scene clock.
+    Never extrapolate across a discontinuity or an invalid duration.
+    """
+    segments=[]
+    stamp=None
+    duration=None
+    for raw in body.splitlines():
+        line=raw.strip()
+        if line.startswith('#EXT-X-PROGRAM-DATE-TIME:'):
+            try:
+                stamp=datetime.fromisoformat(line.split(':',1)[1].replace('Z','+00:00'))
+                if stamp.tzinfo is None:stamp=None
+            except ValueError:stamp=None
+        elif line=='#EXT-X-DISCONTINUITY':
+            stamp=None
+            duration=None
+        elif line.startswith('#EXTINF:'):
+            try:
+                seconds=float(line.split(':',1)[1].split(',',1)[0])
+                duration=seconds if 0<seconds<=60 else None
+            except ValueError:duration=None
+        elif line and not line.startswith('#'):
+            segments.append((line,stamp))
+            stamp=stamp+timedelta(seconds=duration) if stamp is not None and duration is not None else None
+            duration=None
+    return segments
+
+def timeline_status(stamp,now):
+    if stamp is None:return 'absent'
+    seconds=(now-stamp).total_seconds()
+    if seconds< -3:return 'future'
+    return 'recent' if seconds<90 else 'stale'
+
 def sample(url):
     result=dict(key=sha256(url.encode()).hexdigest(),status='provider-review',cors=True)
     if not allowed(url):return result,None
@@ -63,7 +99,11 @@ def sample(url):
             if '#EXTINF' not in body:
                 url=urljoin(url,paths[0]);continue
             result['timestamp']='#EXT-X-PROGRAM-DATE-TIME' in body
-            segment,cors=read(urljoin(url,paths[-2 if len(paths)>1 else -1]),10000000)
+            segments=media_segments(body)
+            selected,stamp=segments[-2 if len(segments)>1 else -1]
+            result['playlist_time']=stamp.astimezone(timezone.utc).isoformat() if stamp is not None else None
+            result['playlist_time_status']=timeline_status(stamp,datetime.now(timezone.utc))
+            segment,cors=read(urljoin(url,selected),10000000)
             result['cors'] &= cors
             out=subprocess.run(['ffmpeg','-v','quiet','-threads','1','-protocol_whitelist','pipe','-f','mpegts','-i','pipe:0','-frames:v','1','-f','image2pipe','-vcodec','png','pipe:1'],input=segment,stdout=subprocess.PIPE,timeout=15).stdout
             if not out:break

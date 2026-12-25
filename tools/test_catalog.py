@@ -1,4 +1,5 @@
 import hashlib,json,unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -19,6 +20,24 @@ class CatalogTest(unittest.TestCase):
             response.iter_content.return_value=[b'#EXTM3U\n#EXTINF:3\nhttps://127.0.0.1/a.ts']
             self.assertIsNone(catalog.sample(url)[1])
             get.assert_called_once()
+
+    def test_playlist_time_per_segment(self):
+        rows=catalog.media_segments("""#EXTM3U
+#EXT-X-PROGRAM-DATE-TIME:2026-12-25T10:00:00+03:00
+#EXTINF:4,
+a.ts
+#EXTINF:4,
+b.ts
+#EXT-X-DISCONTINUITY
+#EXTINF:4,
+c.ts
+""")
+        now=datetime(2026,12,25,7,0,10,tzinfo=timezone.utc)
+        self.assertEqual(rows[1][1].isoformat(),'2026-12-25T10:00:04+03:00')
+        self.assertEqual(catalog.timeline_status(rows[1][1],now),'recent')
+        self.assertEqual(catalog.timeline_status(rows[0][1],datetime(2026,12,25,7,3,tzinfo=timezone.utc)),'stale')
+        self.assertEqual(catalog.timeline_status(rows[1][1],datetime(2026,12,25,6,59,tzinfo=timezone.utc)),'future')
+        self.assertIsNone(rows[2][1])
 
     def test_repeat(self):
         with TemporaryDirectory() as tmp:

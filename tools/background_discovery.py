@@ -136,6 +136,8 @@ def batch(root, browser, reviewed, limit=MAX_PAGES, video_check=False, cycle=0):
                     entry['width'] = check['width']
                     entry['height'] = check['height']
                     entry['playlist_timestamp'] = check['timestamp']
+                    entry['playlist_time'] = check.get('playlist_time')
+                    entry['playlist_time_status'] = check.get('playlist_time_status', 'absent')
                 del frame
         result.append(entry)
     return {

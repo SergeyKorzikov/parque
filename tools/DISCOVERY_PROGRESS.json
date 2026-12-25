@@ -54,7 +54,7 @@
         "09:36:15"
       ],
       "evidence": "Two decoded images, visibly different views from other profiles, advancing on-screen timestamps, changed imagery outside clock strip.",
-      "map_status": "not-connected",
+      "map_status": "public-viewing-page-only",
       "coverage": "parking-row-candidate",
       "processing_rights": "Public viewing advertised; reuse/automated parking processing terms not established."
     },
@@ -89,6 +89,134 @@
       "map_status": "not-connected",
       "coverage": "road-traffic",
       "processing_rights": "Public viewing advertised; reuse/automated parking processing terms not established."
+    },
+    {
+      "view_id": "pik-other-view-a",
+      "fingerprint": "221b3630dd5a046b1977a85739a42d2df5145b2bd307bbcb9509e6e3a9615fa6",
+      "provider": "PIK public construction viewing",
+      "public_listing": "https://camrealtime.ru/moskva/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "10:37:38",
+        "10:38:37"
+      ],
+      "evidence": "Two decoded distinct frames; advancing Moscow date/time overlay and changed scene pixels outside the timestamp strip. Visually distinct from the existing verified views.",
+      "map_status": "not-connected",
+      "coverage": "non-parking",
+      "processing_rights": "Public viewing only; no permission for automated parking processing established."
+    },
+    {
+      "view_id": "pik-other-view-b",
+      "fingerprint": "4d33200a800288f081df8a9724b40723c55a8655634d44876f37088be26f6332",
+      "provider": "PIK public construction viewing",
+      "public_listing": "https://camrealtime.ru/zhilye-kompleksy-moskvy-kamery-onlajn/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "10:37:43",
+        "10:38:37"
+      ],
+      "evidence": "Two decoded distinct frames; advancing Moscow date/time overlay and changed scene pixels outside the timestamp strip. Visually distinct from the existing verified views.",
+      "map_status": "not-connected",
+      "coverage": "distant construction/road view",
+      "processing_rights": "Public viewing only; no permission for automated parking processing established."
+    },
+    {
+      "view_id": "pik-other-view-c",
+      "fingerprint": "bc576d1848155756b839c7ce084a92a983d7d2eed29d3bd4abc87301d552e455",
+      "provider": "PIK public construction viewing",
+      "public_listing": "https://camrealtime.ru/zhilye-kompleksy-moskvy-kamery-onlajn/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "10:37:40",
+        "10:38:39"
+      ],
+      "evidence": "Two decoded distinct frames; advancing Moscow date/time overlay and changed scene pixels outside the timestamp strip. Visually distinct from the existing verified views.",
+      "map_status": "not-connected",
+      "coverage": "construction site",
+      "processing_rights": "Public viewing only; no permission for automated parking processing established."
+    },
+    {
+      "view_id": "other-city-bay-view-a",
+      "fingerprint": "024854700306510e1856262459e15c55c6f82aabb6859e827d55f34bca23701c",
+      "provider": "Videocam public project viewing",
+      "public_listing": "https://camrealtime.ru/zhilye-kompleksy-moskvy-kamery-onlajn/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "10:36:39",
+        "10:40:49"
+      ],
+      "evidence": "Two decoded distinct frames; advancing Moscow date/time overlay and changed scene pixels outside the timestamp strip. Visually distinct from the existing verified views.",
+      "map_status": "not-connected",
+      "coverage": "non-parking",
+      "processing_rights": "Public viewing only; no permission for automated parking processing established."
+    },
+    {
+      "view_id": "vorobyovy-hills-view",
+      "fingerprint": "3e633f4ff7e911f50ef69839717c1a0062fdb7e3a05370c080958d4d1f7704e7",
+      "provider": "Public outdoor recreational viewing",
+      "public_listing": "https://youwebcams.org/moskva/vorobevy-gory-i-luzhniki/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "10:37:16",
+        "10:41:02"
+      ],
+      "evidence": "Two decoded distinct frames; advancing Moscow date/time overlay and changed scene pixels outside the timestamp strip. Visually distinct from the existing verified views.",
+      "map_status": "not-connected",
+      "coverage": "ski slope / non-parking",
+      "processing_rights": "Public viewing only; no permission for automated parking processing established."
+    },
+    {
+      "view_id": "other-city-bay-view-b",
+      "fingerprint": "c1adf56ff0f3a7f8721cc2825f77be19c3016b1faeb982c303fa9bedbf722e1e",
+      "provider": "Videocam public project viewing",
+      "public_listing": "https://camrealtime.ru/zhilye-kompleksy-moskvy-kamery-onlajn/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "10:36:38",
+        "10:40:58"
+      ],
+      "evidence": "Two decoded distinct frames; advancing Moscow date/time overlay and changed scene pixels outside the timestamp strip. Visually distinct from the existing verified views.",
+      "map_status": "not-connected",
+      "coverage": "non-parking",
+      "processing_rights": "Public viewing only; no permission for automated parking processing established."
+    },
+    {
+      "view_id": "other-city-bay-view-c",
+      "fingerprint": "d4f7a622f2bb467cf83f0ffd9beaa8fc8e551e13fb74862bc6ddbda6e9d3cd9d",
+      "provider": "Videocam public project viewing",
+      "public_listing": "https://camrealtime.ru/moskva/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "10:36",
+        "10:40"
+      ],
+      "evidence": "Two decoded distinct frames; advancing Moscow date/time overlay and changed scene pixels outside the timestamp strip. Visually distinct from the existing verified views.",
+      "map_status": "not-connected",
+      "coverage": "embankment and park, no usable rows",
+      "processing_rights": "Public viewing only; no permission for automated parking processing established."
+    },
+    {
+      "view_id": "other-city-bay-view-d",
+      "fingerprint": "d7637daac49a3150da9cccca9ffc79b490704caf5a522dedafdd499db66bb9ab",
+      "provider": "Videocam public project viewing",
+      "public_listing": "https://camrealtime.ru/zhilye-kompleksy-moskvy-kamery-onlajn/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "10:36:38",
+        "10:40:49"
+      ],
+      "evidence": "Two decoded distinct frames; advancing Moscow date/time overlay and changed scene pixels outside the timestamp strip. Visually distinct from the existing verified views.",
+      "map_status": "not-connected",
+      "coverage": "construction site, no usable rows",
+      "processing_rights": "Public viewing only; no permission for automated parking processing established."
     }
   ],
   "historical_audit_not_additive": {
@@ -241,5 +369,20 @@
       "new_individually_confirmed_views": 4,
       "note": "Some addresses were previously candidates; four distinct Moscow views demonstrated moving timestamp and scene changes. They are counted once against the conservative ledger, not added to the historical upper bound."
     }
+  },
+  "latest_daylight_review": {
+    "date": "2026-12-25",
+    "address_attempts": 53,
+    "statuses": {
+      "decoded": 31,
+      "http-403": 1,
+      "http-404": 7,
+      "ReadTimeout": 10,
+      "http-503": 4
+    },
+    "new_unique_verified_views": 8,
+    "additional_verified_parking_profiles": 0,
+    "manual_viewing_pages_added": 2,
+    "note": "Daylight recheck, not additive to prior candidate upper bound. A decoded feed can be a duplicate, clock can be untrusted, a construction or non-parking panorama cannot yield parking observations. Metropolia street view decoded twice without a verified capture clock; Glory Square previously verified by two timestamps. The new map links are public viewing pages, both availability unknown."
   }
 }
