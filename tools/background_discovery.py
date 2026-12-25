@@ -76,6 +76,18 @@ ADDITIONAL_ROOTS = [
     'https://novostroycity.ru/novostroiki/webcams/zhk-pokolenie',
     'https://novostroycity.ru/novostroiki/webcams/zhk-skandinavija',
     'https://novostroycity.ru/novostroiki/webcams/luchi',
+    # Additional public catalogue pages and developer listings located in the 25 Dec audit.
+    'https://podmoscowe.ru/veb-kamery/moskva/',
+    'https://podmoscowe.ru/veb-kamery-moskvy-na-karte/',
+    'https://camguide.net/ru/europe/russia/moscow/',
+    'https://novostroycity.ru/novostroiki/webcams/zhk-life-mitinskaja-ecopark',
+    'https://novostroycity.ru/novostroiki/webcams/zhk-belye-nochi',
+    'https://hodstroitelstva.ru/spb/index.php/webcams/246-profit-web-camera-online-the-official-webcam-granelle-profit',
+    'https://hodstroitelstva.ru/spb/index.php/construction-photos/304-aviatika-dom-webcams-online-construction-progress-moscow-aviatika',
+    'https://hodstroitelstva.ru/spb/index.php/webcams/225-skazochnyj-les-svetlyj-mir-web-camera-online-seven-suns-webcams-skazochnyj-les',
+    'https://business.level.ru/projects/zvenigorodskaya/',
+    'https://level.ru/projects/paveletskaya-city/',
+    'https://level.ru/projects/michurinskij-komfort/',
 ]
 SOURCES = list(dict.fromkeys([*PAGES, INDEX, *ROOTS, HOD, ZEL,
                             *DISTRICT_ROOTS.values(), *ADDITIONAL_ROOTS]))
@@ -89,7 +101,7 @@ MAX_ROOTS = 60
 MAX_WORKERS = 6
 MAX_CANDIDATE_PROBES = 24
 WORLD_PATH = '/cams/moscow-webcam-online/'
-PLAYER_HOSTS = {'videocam.online', 'open.ivideon.com', 'video.enforta.ru', 'rtsp.me', 'monitoring.timetechnology.ru'}
+PLAYER_HOSTS = {'videocam.online', 'open.ivideon.com', 'video.enforta.ru', 'rtsp.me', 'monitoring.timetechnology.ru', 'cameras.inetcom.ru', 'rtsp.ru'}
 HOD_HOSTS = {'www.hodstroitelstva.ru', 'hodstroitelstva.ru'}
 
 
@@ -149,6 +161,16 @@ def extract(url, html):
             if card is not None and card.get_text(' ',strip=True).startswith('Москва '):
                 links.add(u)
         target=urlsplit(u)
+        if host == 'podmoscowe.ru' and target.hostname == host and not target.query:
+            title = a.get_text(' ', strip=True).lower()
+            if target.path == '/veb-kamery/moskva/' or re.fullmatch(r'/veb-kamery/moskva/page/\d+/',target.path):
+                links.add(u)
+            elif re.fullmatch(r'/veb-kamery-moskvy-[a-z0-9-]+/',target.path) and any(term in title for term in
+                    ('улиц','район','площад','панорам','шоссе','проспект','парков','жк','перекр','набереж','проезд')):
+                links.add(u)
+        if host == 'camguide.net' and target.hostname == host and not target.query and re.fullmatch(
+                r'/ru/europe/russia/moscow/[a-z0-9-]+/',target.path):
+            links.add(u)
         if host in ('world-cam.ru', 'www.world-cam.ru') and target.hostname in ('world-cam.ru','www.world-cam.ru') and target.path.startswith(WORLD_PATH):
             query=parse_qs(target.query)
             if re.fullmatch(r'/cams/moscow-webcam-online/[^/]+/',target.path) and not query:
@@ -185,6 +207,20 @@ class PublicCatalog:
         self.locks = defaultdict(Lock)
         self.robots_locks = defaultdict(Lock)
         self.guard = Lock()
+        self.listing_cache = {}
+        self.listing_locks = defaultdict(Lock)
+
+    def fetch_listing(self, url):
+        """Cache parsed public links for this run, never live manifests or HTML bodies."""
+        identity=canonical(url)
+        with self.guard:
+            lane=self.listing_locks[identity]
+        with lane:
+            if identity not in self.listing_cache:
+                status,body=self.fetch(identity)
+                links,feeds=extract(identity,body) if status==200 else (set(),set())
+                self.listing_cache[identity]=(status,links,feeds)
+            return self.listing_cache[identity]
 
     def get(self, url, limit):
         domain = urlsplit(url).netloc
@@ -254,11 +290,14 @@ def batch(root, browser, reviewed, limit=MAX_PAGES, video_check=False, cycle=0, 
         if page in visited:
             continue
         visited.add(page)
-        status, html = browser.fetch(page)
+        if isinstance(browser, PublicCatalog):
+            status,links,feeds=browser.fetch_listing(page)
+        else:
+            status,html=browser.fetch(page)
+            links,feeds=extract(page,html) if status==200 else (set(),set())
         statuses[str(status)] += 1
         if status != 200:
             continue
-        links, feeds = extract(page, html)
         pending = sorted(links - visited)
         # Rotate the first-layer queue so large catalogues cannot starve
         # the same tail of entries on every scheduled run.
@@ -450,7 +489,8 @@ def main():
     ledger=json.loads(LEDGER_FILE.read_text())
     verified={r['fingerprint'] for r in ledger['verified_live_streams']}
     audit_transient(summary,urls,client,reviewed,args.video_check,args.manifest_check,hour,verified)
-    report={'schema':3,'checked_at':now.isoformat(),'roots_checked':len(reports),**summary}
+    report={'schema':3,'checked_at':now.isoformat(),'roots_checked':len(reports),
+            'unique_listing_pages_checked':len(client.listing_cache),**summary}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({k:v for k,v in report.items() if k!='candidates'}))

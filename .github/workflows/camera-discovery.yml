@@ -29,7 +29,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
-          python tools/background_discovery.py --roots 60 --pages 12 --workers 6 --manifest-check --out /tmp/parque-discovery/report.json --video-check
+          python tools/background_discovery.py --roots 60 --pages 24 --workers 6 --manifest-check --out /tmp/parque-discovery/report.json --video-check
       - if: github.event_name == 'pull_request'
         run: python tools/background_discovery.py --roots 8 --pages 4 --workers 4 --out /tmp/parque-discovery/report.json
       - uses: actions/upload-artifact@v4
