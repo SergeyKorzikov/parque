@@ -135,3 +135,33 @@ class BackgroundDiscoveryTest(unittest.TestCase):
             probe.assert_not_called()
         self.assertTrue(summary['candidates'][0]['previously_verified_view'])
         self.assertEqual(summary['manifest_probed'],0)
+
+    def test_public_moscow_catalog_links_scope(self):
+        from background_discovery import safe_listing
+        root='https://podmoscowe.ru/veb-kamery/moskva/'
+        outdoor='https://podmoscowe.ru/veb-kamery-moskvy-example/'
+        parking_player='https://rtsp.ru/player/example'
+        links,_=extract(root,f"""
+          <a href="{outdoor}">Улица</a>
+          <a href="/veb-kamery/moskva/page/2/">Далее</a>
+          <a href="/veb-kamery-moskvy-office/">Столовая</a>
+          <a href="/veb-kamery-zaprudni/">Улица</a>
+          <iframe src="{parking_player}"></iframe>
+          <iframe src="https://rtsp.ru/player/private?token=secret"></iframe>
+          <iframe src="https://cameras.inetcom.ru/player/example"></iframe>
+        """)
+        self.assertEqual(links,{outdoor,root+'page/2/',parking_player,'https://cameras.inetcom.ru/player/example'})
+        self.assertEqual(safe_listing(parking_player,root),root)
+        guide='https://camguide.net/ru/europe/russia/moscow/'
+        links,_=extract(guide,f'<a href="{guide}city-view/">View</a><a href="https://camguide.net/ru/europe/russia/kazan/view/">Other city</a>')
+        self.assertEqual(links,{guide+'city-view/'})
+
+    def test_listing_cache_does_not_cache_live_manifest(self):
+        client=PublicCatalog()
+        with patch.object(client,'fetch',side_effect=[(200,'page'),(200,'first'),(200,'second')]) as fetch:
+            self.assertEqual(client.fetch_listing(HOD),(200,set(),set()))
+            self.assertEqual(client.fetch_listing(HOD+'#anchor'),(200,set(),set()))
+            self.assertEqual(client.fetch(PUBLIC),(200,'first'))
+            self.assertEqual(client.fetch(PUBLIC),(200,'second'))
+        self.assertEqual(fetch.call_count,3)
+        self.assertEqual(len(client.listing_cache),1)
