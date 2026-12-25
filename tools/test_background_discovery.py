@@ -39,3 +39,38 @@ class BackgroundDiscoveryTest(unittest.TestCase):
             result = client.fetch(HOD)
         get.assert_called_once()
         self.assertEqual(result[0], 'robots-or-unavailable')
+
+    def test_rotation_checks_all_roots_and_districts(self):
+        from background_discovery import SOURCES, DISTRICT_ROOTS, schedule_roots
+        count=len(SOURCES)
+        visited={index for hour in range((count+4)//5)
+                 for index,_ in schedule_roots(hour,5)}
+        self.assertEqual(visited,set(range(count)))
+        self.assertEqual(len(DISTRICT_ROOTS),12)
+        self.assertTrue(set(DISTRICT_ROOTS.values()).issubset(SOURCES))
+
+    def test_cross_catalog_dedup_preserves_video_evidence(self):
+        from background_discovery import merge_batches
+        row={'fingerprint':key(PUBLIC),'catalog':HOD,'provider':'rtsp2.videocam.online',
+             'status':'reviewed-profile','sample_status':'decoded'}
+        nextrow={k:v for k,v in row.items() if k!='sample_status'}
+        nextrow['catalog']='https://camrealtime.ru/moskva/'
+        result=merge_batches([
+            {'catalog':HOD,'pages_checked':1,'candidates':[row]},
+            {'catalog':nextrow['catalog'],'pages_checked':2,'candidates':[nextrow]},
+        ])
+        self.assertEqual(result['candidate_addresses'],1)
+        self.assertEqual(result['reviewed_sampled'],1)
+        self.assertEqual(result['pages_checked'],3)
+        self.assertEqual(len(result['candidates'][0]['catalogs']),2)
+        self.assertNotIn(PUBLIC,str(result))
+
+    def test_provider_moscow_card_scope(self):
+        from background_discovery import VENDOR
+        links,_=extract(VENDOR,'''<div class="elementor-container">
+          <a href="https://videocam.online/Object/mrgroup.php?id=example.stream">Москва example</a>
+          </div><div class="elementor-container">
+          <a href="https://videocam.online/Object/mrgroup.php?id=region.stream">МО Регион</a>
+          </div><a href="https://unreviewed.example/camera">Москва</a>''')
+        self.assertEqual(len(links),1)
+        self.assertTrue(next(iter(links)).endswith('example.stream'))

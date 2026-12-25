@@ -113,3 +113,33 @@ test('public viewing pages never supply an occupancy observation',()=>{
     assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(view.checked))
   }
 })
+
+import {aligned} from './views.ts'
+test('reviewed daylight references restore the same view without accepting different daylight scenes',()=>{
+  for(const profile of profiles){
+    assert.ok(profile.daylightAlignment)
+    assert.equal(aligned(profile,profile.daylightAlignment!),true)
+    assert.equal(aligned(profile,profile.alignment),true)
+    assert.equal(aligned(profile,Array(15).fill(140)),false)
+    for(const other of profiles){
+      if(other.id!==profile.id)assert.equal(aligned(profile,other.daylightAlignment!),false,
+        profile.id+' rejects '+other.id)
+    }
+  }
+})
+
+test('daytime reviewed row additions remain approximate positions, not legal bays',()=>{
+  const metropolia=profiles.find(p=>p.id==='metropolia')!
+  const bay=profiles.find(p=>p.id==='bay')!
+  assert.equal(metropolia.boxes.length,20)
+  assert.equal(bay.boxes.length,6)
+  assert.equal(profiles.reduce((n,p)=>n+p.boxes.length,0),38)
+  for(const p of profiles){
+    assert.equal(new Set(p.boxes.map(b=>b.join(','))).size,p.boxes.length)
+    assert.ok(!p.slots?.some(s=>s.designated))
+    for(const [x,y,w,h] of p.boxes){
+      assert.ok(w>0&&h>0&&x-(w>>1)>=0&&y-(h>>1)>=0)
+      assert.ok(x-(w>>1)+w<=p.width&&y-(h>>1)+h<=p.height)
+    }
+  }
+})
