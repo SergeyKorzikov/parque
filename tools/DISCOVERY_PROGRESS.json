@@ -265,6 +265,22 @@
       "map_status": "not-connected",
       "coverage": "distant high-rise / roadway panorama, no usable parking rows",
       "processing_rights": "Public viewing only; right to automated parking processing not established."
+    },
+    {
+      "view_id": "citizen-official-panorama",
+      "fingerprint": "5a4c75e71744a5aac7ae594e9e9f8507f382c363a5bb43034db77fa0a692f773",
+      "provider": "Videocam public project viewing",
+      "public_listing": "https://videocam.online/",
+      "location": "Moscow, Russia (Danilovsky district)",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "20:05:37",
+        "20:06:53"
+      ],
+      "evidence": "Official Moscow Citizen project public player independently resolved to this fingerprint. Two separately decoded 1920x1080 frames, current on-frame clock advanced 76 seconds, scene pixels varied outside clock; distinct construction panorama.",
+      "map_status": "not-connected",
+      "coverage": "active construction site, no reliably designated public parking rows",
+      "processing_rights": "Public project viewing; automated parking-processing rights unconfirmed."
     }
   ],
   "historical_audit_not_additive": {
@@ -494,7 +510,7 @@
         "decoded": 3
       }
     },
-    "new_verified_unique_views": 1,
+    "new_verified_unique_views": 2,
     "new_parking_profiles": 0,
     "coverage_note": "iCity is too distant for individual parking marks. One other panorama decoded once but lacks current capture-time evidence; no count. No new automatic parking profile qualified.",
     "additional_provider_manifest_audit": {
@@ -505,6 +521,285 @@
         403
       ],
       "verified_live": 0
+    },
+    "full_run": {
+      "schema": 3,
+      "checked_at": "2026-12-25T16:57:36.879337+00:00",
+      "roots_checked": 55,
+      "pages_checked": 143,
+      "candidate_addresses": 24,
+      "reviewed_sampled": 0,
+      "manifest_probed": 20,
+      "advancing_manifests": 5,
+      "page_statuses": {
+        "robots-or-unavailable": 36,
+        "200": 82,
+        "request-error": 25
+      },
+      "advancing_already_verified": 1,
+      "advancing_unverified": 4,
+      "candidate_evidence": [
+        {
+          "fingerprint": "00fe61a40b5b17708f14bbadbd60d656b1ab556807e6a984dca98efec79bb687",
+          "provider": "cameras.inetcom.ru",
+          "catalogs": [
+            "https://vits.tv/ru/cam-city/moscow/",
+            "https://world-cam.ru/cams/moscow-webcam-online/"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "024854700306510e1856262459e15c55c6f82aabb6859e827d55f34bca23701c",
+          "provider": "rtsp2.videocam.online",
+          "catalogs": [
+            "https://cam-world.ru/geo/europe/russia/moskva"
+          ],
+          "status": "candidate",
+          "previously_verified_view": true,
+          "transport_status": "advancing-manifest"
+        },
+        {
+          "fingerprint": "09ad58f6b2ba5f12c948b0adf521ba8a58efe3e9259c39a8de65c923d9d61aff",
+          "provider": "hls-spb03.timetechnology.ru",
+          "catalogs": [
+            "https://www.webcam-oko.ru/veb-kamery-moskvy-onlayn-v-realnom-vr/"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "advancing-manifest"
+        },
+        {
+          "fingerprint": "26cf4be36a68100cf879f77987f6f2088d5cc7c9d100a673f386aa8048785f03",
+          "provider": "hls-pik.cdnvideo.ru",
+          "catalogs": [
+            "https://hodstroitelstva.ru/spb/index.php/construction-photos"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "372327f7f30477a9b8101b9a5acee813f9014ce0201adbd9c5aff32d55cac8a4",
+          "provider": "live-smartln.cdnvideo.ru",
+          "catalogs": [
+            "https://hodstroitelstva.ru/spb/index.php/construction-photos/306-d1-webcams-online-the-official-web-camera-broadcast-moscow-dmitrovskaya"
+          ],
+          "status": "provider-review",
+          "previously_verified_view": false
+        },
+        {
+          "fingerprint": "3fdccfd8479594709e3b779152b0e56002854f3a02e19e6432a7301d22303b46",
+          "provider": "rtsp2.videocam.online",
+          "catalogs": [
+            "https://cam-world.ru/geo/europe/russia/moskva"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "4165775f5082745546b42c02cb2ab29e282ad3c337997926dd5372dbc8c10ca0",
+          "provider": "cameras.inetcom.ru",
+          "catalogs": [
+            "https://vits.tv/ru/cam-city/moscow/"
+          ],
+          "status": "candidate",
+          "previously_verified_view": true,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "41f34b56b107bc1d9b2c16b6558d39601122b7f27ff8d1f80bf6e9d1238dd14b",
+          "provider": "stream3.exdesign.ru",
+          "catalogs": [
+            "https://cam-world.ru/geo/europe/russia/moskva"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "4ee72ca71940d359876dac4c6aa9bf238745e843a33fe18596557a667ef3eeea",
+          "provider": "rtsp2.videocam.online",
+          "catalogs": [
+            "https://cam-world.ru/geo/europe/russia/moskva"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "advancing-manifest"
+        },
+        {
+          "fingerprint": "4fb6022e5ca4d2ba89bf0ebeacb2e6f2ad973fa1df23c5613d5712dcd3081b89",
+          "provider": "hls-pik.cdnvideo.ru",
+          "catalogs": [
+            "https://hodstroitelstva.ru/spb/index.php/construction-photos"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "51f935a3ec3e5ba052d66964188b0756297924771d2cb75f97329b7b8b0f7d2f",
+          "provider": "cam.indikom.ru",
+          "catalogs": [
+            "https://cam-world.ru/geo/europe/russia/moskva"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "6848cc7b02f93c0a3689747dbd6e55b83b8fbba1d4548a5e9e700d618685f7f2",
+          "provider": "cameras.inetcom.ru",
+          "catalogs": [
+            "https://vits.tv/ru/cam-city/moscow/",
+            "https://world-cam.ru/cams/moscow-webcam-online/"
+          ],
+          "status": "candidate",
+          "previously_verified_view": true,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "797fc3fc7246d6ef83df1798444a00cb2c155bd6b7a5a1d8551732c6effe3ebd",
+          "provider": "cameras.inetcom.ru",
+          "catalogs": [
+            "https://vits.tv/ru/cam-city/moscow/"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "8266a5213f55d78c501ae8c132791dcc6a7ce47ead923c4f20e62391165bfb58",
+          "provider": "cameras.inetcom.ru",
+          "catalogs": [
+            "https://vits.tv/ru/cam-city/moscow/"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "88bdedf50cde921cc75ec5443bebaa626da637d4eb88279410c42cd74a84c03b",
+          "provider": "cameras.inetcom.ru",
+          "catalogs": [
+            "https://vits.tv/ru/cam-city/moscow/",
+            "https://cam-world.ru/geo/europe/russia/moskva",
+            "https://world-cam.ru/cams/moscow-webcam-online/"
+          ],
+          "status": "candidate",
+          "previously_verified_view": true,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "89f69d5838eecb70637a08d54d0e2658e5171c71af2a676d9b88b37ed9f34e97",
+          "provider": "live-smartln.cdnvideo.ru",
+          "catalogs": [
+            "https://hodstroitelstva.ru/spb/index.php/construction-photos/306-d1-webcams-online-the-official-web-camera-broadcast-moscow-dmitrovskaya"
+          ],
+          "status": "provider-review",
+          "previously_verified_view": false
+        },
+        {
+          "fingerprint": "af269ae0263122366ae4c2b0a5548fa42c53865eb9fcc3804a9a743e2d10d6ad",
+          "provider": "rtsp2.videocam.online",
+          "catalogs": [
+            "https://cam-world.ru/geo/europe/russia/moskva"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "advancing-manifest"
+        },
+        {
+          "fingerprint": "bda6d73b72d74ba1853abf0a4673a816e1db1ef91b61db9920a3888117b00dab",
+          "provider": "cam.fortesting.ru",
+          "catalogs": [
+            "https://vits.tv/ru/cam-city/moscow/"
+          ],
+          "status": "provider-review",
+          "previously_verified_view": false
+        },
+        {
+          "fingerprint": "ca7fa1e75254486355719247604fbe61e9a46f159bea4f82b6c390e2d861dc9a",
+          "provider": "rtsp2.videocam.online",
+          "catalogs": [
+            "https://cam-world.ru/geo/europe/russia/moskva"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "advancing-manifest"
+        },
+        {
+          "fingerprint": "cd10c8853e0e8fc32b1e0821767cde26d13991ee3e3be56501a1545494a7ac68",
+          "provider": "cam.indikom.ru",
+          "catalogs": [
+            "https://hodstroitelstva.ru/spb/index.php/construction-photos"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "d01956036f62d1210bf0741d7e8c3a6bd393b0425c15b4cd2eeebe7ed4d40bcc",
+          "provider": "rtsp2.videocam.online",
+          "catalogs": [
+            "https://www.webcam-oko.ru/veb-kamery-moskvy-onlayn-v-realnom-vr/"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "d9104140b33b1a577ffe7c8b5df9fe2a6eb7579544f755c0491e4a61f0e705b7",
+          "provider": "cameras.inetcom.ru",
+          "catalogs": [
+            "https://vits.tv/ru/cam-city/moscow/",
+            "https://world-cam.ru/cams/moscow-webcam-online/"
+          ],
+          "status": "candidate",
+          "previously_verified_view": true,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "db1de43653844ccc0d4399d355bd6db6b49955c5c154251a40359252384bf53c",
+          "provider": "hls-pik.cdnvideo.ru",
+          "catalogs": [
+            "https://cam-world.ru/geo/europe/russia/moskva"
+          ],
+          "status": "candidate",
+          "previously_verified_view": false,
+          "transport_status": "first-robots-or-unavailable"
+        },
+        {
+          "fingerprint": "e253ec244ac969a2cb7a79f74009174264ec3b56e5c1e606e4df3fb2aa2bc459",
+          "provider": "live-smartln.cdnvideo.ru",
+          "catalogs": [
+            "https://hodstroitelstva.ru/spb/index.php/construction-photos/306-d1-webcams-online-the-official-web-camera-broadcast-moscow-dmitrovskaya"
+          ],
+          "status": "provider-review",
+          "previously_verified_view": false
+        }
+      ],
+      "status": "transport-only, not an occupancy or verified-stream count",
+      "followup": {
+        "three_candidate_addresses": "Source catalogue robots/access unavailable on the second resolution attempt; not video failures and not verified.",
+        "time_technology_panorama": {
+          "fingerprint": "09ad58f6b2ba5f12c948b0adf521ba8a58efe3e9259c39a8de65c923d9d61aff",
+          "decoded_followup_frames": 2,
+          "capture_time_status": "absent",
+          "status": "visual changes, no independently verified capture time, not counted",
+          "parking_suitability": "distant panorama, no useful row"
+        },
+        "official_provider_moscow_project_players": {
+          "pages_checked": 4,
+          "accessible": 4,
+          "new_fingerprints": 1,
+          "new_verified_live_views": 1
+        },
+        "new_verified_unique_total": 20,
+        "new_automatic_parking_profiles": 0
+      }
     }
   }
 }

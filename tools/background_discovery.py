@@ -81,6 +81,7 @@ SOURCES = list(dict.fromkeys([*PAGES, INDEX, *ROOTS, HOD, ZEL,
                             *DISTRICT_ROOTS.values(), *ADDITIONAL_ROOTS]))
 SCOPES = {url: district for district, url in DISTRICT_ROOTS.items()}
 PROFILE_FILE = Path(__file__).resolve().parents[1] / 'apps/web/src/views.ts'
+LEDGER_FILE = Path(__file__).with_name('DISCOVERY_PROGRESS.json')
 USER_AGENT = 'parque-public-catalog-check/1.0'
 MAX_BYTES = 5_000_000
 MAX_PAGES = 40
@@ -235,6 +236,14 @@ class PublicCatalog:
         return self.get(url, MAX_BYTES)
 
 
+def safe_listing(page,root):
+    """Keep the public listing, not a player ID, stream URL, or any query token."""
+    p=urlsplit(page)
+    if p.hostname in PLAYER_HOSTS or p.path.endswith('.m3u8'):
+        p=urlsplit(root)
+    return urlunsplit((p.scheme,p.netloc,p.path,'',''))
+
+
 def batch(root, browser, reviewed, limit=MAX_PAGES, video_check=False, cycle=0, transient=None):
     queue = deque([root])
     visited = set()
@@ -265,6 +274,7 @@ def batch(root, browser, reviewed, limit=MAX_PAGES, video_check=False, cycle=0, 
                 'fingerprint': fingerprint,
                 'provider': urlsplit(feed).hostname,
                 'catalog': root,
+                'public_listing': safe_listing(page,root),
                 'status': 'candidate' if allowed(feed) else 'provider-review',
             }
             discovered.setdefault(fingerprint, (entry, feed))
@@ -306,14 +316,17 @@ def merge_batches(batches):
         for row in report['candidates']:
             fp=row['fingerprint']
             if fp not in entries:
-                entries[fp]={**row, 'catalogs':[row['catalog']]}
+                entries[fp]={**row, 'catalogs':[row['catalog']], 'public_listings':[row.get('public_listing',row['catalog'])]}
             else:
                 prev=entries[fp]
                 if row['catalog'] not in prev['catalogs']:
                     prev['catalogs'].append(row['catalog'])
+                listing=row.get('public_listing',row['catalog'])
+                if listing not in prev['public_listings']:
+                    prev['public_listings'].append(listing)
                 if row.get('sample_status') or (row['status']=='reviewed-profile' and prev['status']!='reviewed-profile'):
-                    catalogs=prev['catalogs']
-                    prev.update(row, catalogs=catalogs)
+                    catalogs=prev['catalogs']; listings=prev['public_listings']
+                    prev.update(row,catalogs=catalogs,public_listings=listings)
     return {
         'catalog_batches': [{k:v for k,v in item.items() if k!='candidates'} for item in batches],
         'pages_checked': sum(item['pages_checked'] for item in batches),
@@ -382,9 +395,12 @@ def probe_manifest_pair(client,url,wait=12):
     return 'not-advancing'
 
 
-def audit_transient(summary,urls,client,reviewed,video_check,manifest_check,cycle):
+def audit_transient(summary,urls,client,reviewed,video_check,manifest_check,cycle,verified=None):
     # Never keep or publish URLs, frames, signed player URLs or media keys.
     rows={r['fingerprint']:r for r in summary['candidates']}
+    verified=set() if verified is None else verified
+    for fp,row in rows.items():
+        row['previously_verified_view']=fp in verified
     if video_check:
         for fp in sorted(reviewed & urls.keys()):
             result,frame=sample(urls[fp]);r=rows[fp]
@@ -393,7 +409,7 @@ def audit_transient(summary,urls,client,reviewed,video_check,manifest_check,cycl
                 r.update(width=result['width'],height=result['height'],playlist_timestamp=result['timestamp'],playlist_time=result.get('playlist_time'),playlist_time_status=result.get('playlist_time_status','absent'))
             del frame
     if manifest_check:
-        candidates=sorted(set(urls)-reviewed)
+        candidates=sorted(set(urls)-reviewed-verified)
         if candidates:
             offset=(cycle*MAX_CANDIDATE_PROBES)%len(candidates)
             candidates=(candidates[offset:]+candidates[:offset])[:MAX_CANDIDATE_PROBES]
@@ -429,7 +445,11 @@ def main():
     client=PublicCatalog()
     reports,urls=scan_plan(plan,client,reviewed,args.pages,args.workers)
     summary=merge_batches(reports)
-    audit_transient(summary,urls,client,reviewed,args.video_check,args.manifest_check,hour)
+    # The durable registry prevents spending the new-stream verification budget
+    # on addresses already independently confirmed in earlier audits.
+    ledger=json.loads(LEDGER_FILE.read_text())
+    verified={r['fingerprint'] for r in ledger['verified_live_streams']}
+    audit_transient(summary,urls,client,reviewed,args.video_check,args.manifest_check,hour,verified)
     report={'schema':3,'checked_at':now.isoformat(),'roots_checked':len(reports),**summary}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report,indent=2)+'\n')

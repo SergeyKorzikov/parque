@@ -123,3 +123,15 @@ class BackgroundDiscoveryTest(unittest.TestCase):
         self.assertEqual([row['catalog'] for row in reports],[SOURCES[i] for i,_ in plan])
         self.assertEqual(urls,{key(PUBLIC):PUBLIC})
         self.assertTrue(all(row['candidate_addresses']==1 for row in reports))
+
+    def test_public_listing_has_no_player_or_query_tokens_and_skips_known(self):
+        from background_discovery import safe_listing,audit_transient
+        root='https://world-cam.ru/cams/moscow-webcam-online/'
+        self.assertEqual(safe_listing('https://videocam.online/wowza2.php?id=secret',root),root)
+        self.assertEqual(safe_listing(root+'park/?token=secret',root),root+'park/')
+        summary={'candidates':[{'fingerprint':key(PUBLIC),'status':'candidate'}]}
+        with patch('background_discovery.probe_manifest_pair') as probe:
+            audit_transient(summary,{key(PUBLIC):PUBLIC},None,set(),False,True,0,{key(PUBLIC)})
+            probe.assert_not_called()
+        self.assertTrue(summary['candidates'][0]['previously_verified_view'])
+        self.assertEqual(summary['manifest_probed'],0)
