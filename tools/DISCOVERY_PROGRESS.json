@@ -2599,7 +2599,17 @@
     "rendered_dom_local": "Browser binary absent; Playwright download failed ECONNRESET. Browser fixture and bounded rendered-listing job added to GitHub Actions; no local rendered result claimed.",
     "operator_audit": {
       "svo": "Official public availability website, Moscow region outside the city. Raw response exposed parking display data but not a verified current free-count timestamp. Link to official chart, no redistribution of counts.",
-      "a1": "Public booking inventory pages; timestamp and physical measurement semantics unverified. Invalid count (available>total) observed."
+      "a1": "Public booking inventory pages; timestamp and physical measurement semantics unverified. Invalid count (available>total) observed.",
+      "a1_followup": {
+        "unique_public_property_pages": 19,
+        "statuses": {
+          "inventory-only": 16,
+          "invalid-count": 2,
+          "request-error": 1
+        },
+        "timestamp_available": 0,
+        "physical_occupancy_confirmed": 0
+      }
     },
     "note": "27 HLS addresses and 44 public player references in the targeted batch are different classes of leads, not 71 distinct cameras. Unknown providers and view-only platforms are not downloaded. Verified count added only after repeated independent decoded frames."
   }
