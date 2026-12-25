@@ -249,6 +249,22 @@
       "map_status": "not-connected",
       "coverage": "construction panorama",
       "processing_rights": "Public viewing advertised; automatic parking processing authorization and suitable rows not established."
+    },
+    {
+      "view_id": "icity-public-panorama",
+      "fingerprint": "422116b108e4756b11663f747e8e238b9ebe37cd722dee2d7579f0c729490fd0",
+      "provider": "Videocam public project viewing",
+      "public_listing": "https://kudepstasochi.ru/veb-kamera-moskva-onlajn/zhk-moskvy",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-25",
+      "capture_time_msk": [
+        "19:54:31",
+        "19:56:17"
+      ],
+      "evidence": "Two separately decoded 1920x1080 frames, iCity clock advanced by 106 s, visible moving road traffic and changed scene pixels outside the clock, distinctive lit tower and panorama.",
+      "map_status": "not-connected",
+      "coverage": "distant high-rise / roadway panorama, no usable parking rows",
+      "processing_rights": "Public viewing only; right to automated parking processing not established."
     }
   ],
   "historical_audit_not_additive": {
@@ -442,5 +458,53 @@
       "bay": 1
     },
     "evidence": "YOLOX-S stationary row discovery on three distinct frames across minutes and independent PyTorch-exported crop classifier at >=0.95 plus edge threshold on all three; visual row review and overlap rejection. All positions remain area estimates, not legal or georeferenced individual bays. Existing four sources decoded during the repeated daylight check, their day/night reference mismatch was identified and daylight references verified; intermittent timeouts remain. Glory Square returned 503 on repeated attempts. No new automated camera profile was validated."
+  },
+  "latest_scale_review": {
+    "date": "2026-12-25",
+    "actual_prior_scheduled_run": {
+      "run_id": 51802886247,
+      "catalog_roots": 5,
+      "pages_checked": 38,
+      "completed": true
+    },
+    "scheduled_roots": 55,
+    "workers": 6,
+    "page_limit_per_root": 12,
+    "catalog_page_audit": {
+      "unique_page_urls_attempted": 65,
+      "successful": 53,
+      "note": "Anchor aliases deduplicated; query sort variants are not camera counts.",
+      "public_hls_addresses": 15
+    },
+    "player_audit": {
+      "attempted": 8,
+      "accessible": 3,
+      "advertised_hls_addresses": 6,
+      "sample_attempts": 12,
+      "sample_statuses": {
+        "http-404": 12
+      }
+    },
+    "sample_audit": {
+      "distinct_addresses_attempted": 7,
+      "sample_attempts": 14,
+      "statuses": {
+        "ReadTimeout": 1,
+        "http-503": 10,
+        "decoded": 3
+      }
+    },
+    "new_verified_unique_views": 1,
+    "new_parking_profiles": 0,
+    "coverage_note": "iCity is too distant for individual parking marks. One other panorama decoded once but lacks current capture-time evidence; no count. No new automatic parking profile qualified.",
+    "additional_provider_manifest_audit": {
+      "provider": "EarthCam public Moscow panorama",
+      "advertised_live_aliases": 2,
+      "response_statuses": [
+        404,
+        403
+      ],
+      "verified_live": 0
+    }
   }
 }

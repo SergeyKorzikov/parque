@@ -17,7 +17,7 @@ jobs:
   discovery:
     if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
@@ -29,11 +29,11 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
-          python tools/background_discovery.py --roots 5 --pages 12 --out /tmp/parque-discovery/report.json --video-check
+          python tools/background_discovery.py --roots 60 --pages 12 --workers 6 --manifest-check --out /tmp/parque-discovery/report.json --video-check
       - if: github.event_name == 'pull_request'
-        run: python tools/background_discovery.py --catalog 9 --pages 8 --out /tmp/parque-discovery/report.json
+        run: python tools/background_discovery.py --roots 8 --pages 4 --workers 4 --out /tmp/parque-discovery/report.json
       - uses: actions/upload-artifact@v4
         with:
           name: discovery-summary
           path: /tmp/parque-discovery/report.json
-          retention-days: 3
+          retention-days: 7

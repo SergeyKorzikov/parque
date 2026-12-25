@@ -4,13 +4,17 @@ A catalogue listing is never counted as a verified camera. Only already
 reviewed profile fingerprints can be video-sampled automatically on Actions.
 New sources require independent location, distinctness and permission review.
 """
-from collections import Counter, deque
+from collections import Counter, deque, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+from urllib.parse import parse_qs, urlunsplit
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit, urljoin
 from urllib.robotparser import RobotFileParser
 import argparse
+import html as html_utils
 import json
 import re
 import time
@@ -50,6 +54,28 @@ ADDITIONAL_ROOTS = [
     'https://lunar.moscow/construction',
     'https://novostroycity.ru/novostroiki/webcams/moskva-a101',
     'https://novostroycity.ru/novostroiki/webcams/dom-v-kuskovo',
+    # Canonical public catalogue and player pages (not guessed camera IDs).
+    'https://world-cam.ru/cams/moscow-webcam-online/',
+    'https://hodstroitelstva.ru/spb/index.php/construction-photos',
+    'https://hodstroitelstva.ru/spb/index.php/construction-photos/285-level-streshnevo-webcams-online-the-official-web-camera-broadcast-moscow-streshnevo-tushino',
+    'https://hodstroitelstva.ru/spb/index.php/construction-photos/306-d1-webcams-online-the-official-web-camera-broadcast-moscow-dmitrovskaya',
+    'https://hodstroitelstva.ru/spb/index.php/construction-photos/270-moskvoreckij-webcams-online-tuchkovo',
+    'https://hodstroitelstva.ru/spb/index.php/construction-photos/281-hide-webcams-online-the-official-web-camera-broadcast-moscow-ttk-ramenka-hide',
+    'https://kudepstasochi.ru/veb-kamera-moskva-onlajn/zhk-moskvy',
+    'https://cameras.inetcom.ru/',
+    'https://www.skylinewebcams.com/en/webcam/russia/central-federal-district/moscow.html',
+    'https://www.earthtv.com/en/webcam/moscow-city-center',
+    'https://www.earthcam.com/world/russia/moscow/?cam=moscow',
+    'https://zilartmoscow.com/hod-stroitelstva/',
+    'https://business.level.ru/projects/lesnoy/',
+    'https://sbercity.ru/progress?camera=true',
+    'https://novostroycity.ru/novostroiki/webcams/river-park',
+    'https://novostroycity.ru/novostroiki/webcams/klubnyj-dom-na-sretenke',
+    'https://novostroycity.ru/novostroiki/webcams/domashnij',
+    'https://novostroycity.ru/novostroiki/webcams/rodnoj-gorod-oktjabrskoe-pole',
+    'https://novostroycity.ru/novostroiki/webcams/zhk-pokolenie',
+    'https://novostroycity.ru/novostroiki/webcams/zhk-skandinavija',
+    'https://novostroycity.ru/novostroiki/webcams/luchi',
 ]
 SOURCES = list(dict.fromkeys([*PAGES, INDEX, *ROOTS, HOD, ZEL,
                             *DISTRICT_ROOTS.values(), *ADDITIONAL_ROOTS]))
@@ -58,16 +84,45 @@ PROFILE_FILE = Path(__file__).resolve().parents[1] / 'apps/web/src/views.ts'
 USER_AGENT = 'parque-public-catalog-check/1.0'
 MAX_BYTES = 5_000_000
 MAX_PAGES = 40
-MAX_ROOTS = 5
+MAX_ROOTS = 60
+MAX_WORKERS = 6
+MAX_CANDIDATE_PROBES = 24
+WORLD_PATH = '/cams/moscow-webcam-online/'
+PLAYER_HOSTS = {'videocam.online', 'open.ivideon.com', 'video.enforta.ru', 'rtsp.me', 'monitoring.timetechnology.ru'}
+HOD_HOSTS = {'www.hodstroitelstva.ru', 'hodstroitelstva.ru'}
+
+
+def canonical(url):
+    parts = urlsplit(url)
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, ''))
 
 
 def key(s):
     return sha256(s.encode()).hexdigest()
 
 
+def public_hls(url):
+    """Explicitly advertised plain HTTPS HLS URL, no auth, tokens, VOD or guessed devices."""
+    try:
+        u=urlsplit(url)
+        return (u.scheme=='https' and u.hostname and not u.username and not u.password
+                and not u.query and not u.fragment and u.path.endswith('.m3u8')
+                and not any(part in u.path.lower() for part in ('/archives/','/vod/','.mp4/')))
+    except ValueError:
+        return False
+
+
 def extract(url, html):
     """Use only links explicitly published in the selected public catalogue."""
     links, feeds = parse(url, html)
+    # Record previously unknown provider addresses as hashed candidates only.
+    # Only catalog.allowed() providers can be transport-probed or video-sampled.
+    decoded=html_utils.unescape(html.replace('\\/','/'))
+    for match in re.findall(r"""https://[^\s'"<>]+?\.m3u8(?=[&'"\s<]|$)""",decoded):
+        target='https://'+match.split('https://')[-1]
+        if public_hls(target):feeds.add(target)
+    # Do not let anchors, sort variants or aliases consume the page budget.
+    links = {canonical(u) for u in links if not (urlsplit(u).hostname in ('world-cam.ru','www.world-cam.ru') and 'param=' in urlsplit(u).query)}
     host = urlsplit(url).hostname
     soup = BeautifulSoup(html, 'html.parser')
     for a in soup.select('a[href]'):
@@ -92,8 +147,32 @@ def extract(url, html):
             card=a.find_parent('div', class_='elementor-container')
             if card is not None and card.get_text(' ',strip=True).startswith('Москва '):
                 links.add(u)
-        if host in ('www.hodstroitelstva.ru', 'hodstroitelstva.ru') and re.fullmatch(r'https://(?:www\.)?hodstroitelstva\.ru/spb/(?:index\.php/)?construction-photos/\d+-[a-z0-9-]+', u):
-            links.add(u.replace('https://hodstroitelstva.ru/', 'https://www.hodstroitelstva.ru/'))
+        target=urlsplit(u)
+        if host in ('world-cam.ru', 'www.world-cam.ru') and target.hostname in ('world-cam.ru','www.world-cam.ru') and target.path.startswith(WORLD_PATH):
+            query=parse_qs(target.query)
+            if re.fullmatch(r'/cams/moscow-webcam-online/[^/]+/',target.path) and not query:
+                links.add(u)
+            elif target.path==WORLD_PATH and set(query)=={'SECTION_CODE','PAGEN_1'} and query['SECTION_CODE']==['moscow-webcam-online'] and re.fullmatch(r'\d{1,3}',query['PAGEN_1'][0]):
+                links.add(u)
+        if host in HOD_HOSTS and target.hostname in HOD_HOSTS and re.fullmatch(r'/spb/(?:index\.php/)?(?:construction-photos|webcams)/\d+-[a-z0-9-]+/?', target.path):
+            # Follow explicitly linked Moscow listings; exclude other regions at review.
+            links.add(u)
+        if host=='www.earthtv.com' and target.hostname==host and target.path=='/en/webcam/moscow-city-center/live-stream':
+            links.add(u)
+        if host=='www.skylinewebcams.com' and target.hostname==host and target.path.endswith('/moskva-river.html'):
+            links.add(u)
+    for a in soup.select('iframe[src]'):
+        u=canonical(urljoin(url,a['src'])); target=urlsplit(u)
+        if target.scheme=='https' and target.hostname in PLAYER_HOSTS and not target.username and not target.password and (target.port is None or target.port==443):
+            links.add(u)
+        # Some public listings put the HLS inside an explicitly advertised iframe URL.
+        if target.hostname=='www.geocam.ru' and target.path=='/js/player/playerjs.html':
+            for feed in parse_qs(target.query).get('file',[]):
+                if allowed(feed) and not urlsplit(feed).query:
+                    feeds.add(feed)
+    # Preserve only canonical links without credential-like query keys. Player URLs
+    # remain transient; no raw embedded-player identifiers are written to reports.
+    links={u for u in links if not any(k.lower() in ('token','key','password','auth','signature','sig','session') for k in parse_qs(urlsplit(u).query))}
     return links, feeds
 
 
@@ -102,13 +181,23 @@ class PublicCatalog:
     def __init__(self):
         self.robots = {}
         self.last = {}
+        self.locks = defaultdict(Lock)
+        self.robots_locks = defaultdict(Lock)
+        self.guard = Lock()
 
     def get(self, url, limit):
         domain = urlsplit(url).netloc
-        elapsed = time.monotonic() - self.last.get(domain, 0)
-        if elapsed < 1:
-            time.sleep(1 - elapsed)
-        self.last[domain] = time.monotonic()
+        with self.guard:
+            lane=self.locks[domain]
+        # One request per host at once, even when multiple roots share a provider.
+        with lane:
+            elapsed = time.monotonic() - self.last.get(domain, 0)
+            if elapsed < 1.5:
+                time.sleep(1.5 - elapsed)
+            self.last[domain] = time.monotonic()
+            return self._get(url, limit)
+
+    def _get(self, url, limit):
         try:
             with requests.get(url, headers={'User-Agent': USER_AGENT},
                               timeout=(5, 12), stream=True, allow_redirects=False) as response:
@@ -127,29 +216,32 @@ class PublicCatalog:
         u = urlsplit(url)
         if u.scheme != 'https' or u.username or u.password:
             return 'unreviewed', ''
-        if u.netloc not in self.robots:
-            origin = f'https://{u.netloc}/robots.txt'
-            status, body = self.get(origin, 500_000)
-            rp = RobotFileParser()
-            if status == 200:
-                rp.parse(body.splitlines())
-            elif status == 404:
-                rp.parse(['User-agent: *', 'Disallow:'])
-            else:
-                rp.parse(['User-agent: *', 'Disallow: /'])
-            self.robots[u.netloc] = rp
+        with self.guard:
+            robot_lane=self.robots_locks[u.netloc]
+        with robot_lane:
+            if u.netloc not in self.robots:
+                origin = f'https://{u.netloc}/robots.txt'
+                status, body = self.get(origin, 500_000)
+                rp = RobotFileParser()
+                if status == 200:
+                    rp.parse(body.splitlines())
+                elif status == 404:
+                    rp.parse(['User-agent: *', 'Disallow:'])
+                else:
+                    rp.parse(['User-agent: *', 'Disallow: /'])
+                self.robots[u.netloc] = rp
         if not self.robots[u.netloc].can_fetch(USER_AGENT, url):
             return 'robots-or-unavailable', ''
         return self.get(url, MAX_BYTES)
 
 
-def batch(root, browser, reviewed, limit=MAX_PAGES, video_check=False, cycle=0):
+def batch(root, browser, reviewed, limit=MAX_PAGES, video_check=False, cycle=0, transient=None):
     queue = deque([root])
     visited = set()
     statuses = Counter()
     discovered = {}
     while queue and len(visited) < limit:
-        page = queue.popleft()
+        page = canonical(queue.popleft())
         if page in visited:
             continue
         visited.add(page)
@@ -166,19 +258,21 @@ def batch(root, browser, reviewed, limit=MAX_PAGES, video_check=False, cycle=0):
             pending = pending[offset:] + pending[:offset]
         queue.extend(pending)
         for feed in feeds:
-            if not allowed(feed):
+            if not public_hls(feed):
                 continue
             fingerprint = key(feed)
             entry = {
                 'fingerprint': fingerprint,
                 'provider': urlsplit(feed).hostname,
                 'catalog': root,
-                'status': 'candidate',
+                'status': 'candidate' if allowed(feed) else 'provider-review',
             }
             discovered.setdefault(fingerprint, (entry, feed))
+            if transient is not None and allowed(feed):
+                transient.setdefault(fingerprint, feed)
     result = []
     for fingerprint, (entry, feed) in sorted(discovered.items()):
-        if fingerprint in reviewed:
+        if fingerprint in reviewed and allowed(feed):
             entry['status'] = 'reviewed-profile'
             if video_check:
                 check, frame = sample(feed)
@@ -229,10 +323,94 @@ def merge_batches(batches):
     }
 
 
+def scan_plan(plan, browser, reviewed, pages, workers=MAX_WORKERS):
+    """Parallel root lanes: no concurrent requests to the same host."""
+    groups=defaultdict(list)
+    for index,cycle in plan:
+        groups[urlsplit(SOURCES[index]).hostname].append((index,cycle))
+    def lane(items):
+        result=[]
+        for index,cycle in items:
+            root=SOURCES[index]
+            urls={}
+            report=batch(root,browser,reviewed,pages,False,cycle,urls)
+            report['search_scope']=SCOPES.get(root,'Moscow / location review required')
+            report['cycle']=cycle
+            result.append((index,report,urls))
+            print(json.dumps({'root_index':index,'pages_checked':report['pages_checked'],'candidate_addresses':report['candidate_addresses'],'page_statuses':report['page_statuses']}),flush=True)
+        return result
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        batches=[r for group in pool.map(lane,groups.values()) for r in group]
+    by_index={i:(report,urls) for i,report,urls in batches}
+    reports=[]; transient={}
+    for index,_ in plan:
+        report,urls=by_index[index]
+        reports.append(report);transient.update(urls)
+    return reports,transient
+
+
+def manifest_snapshot(client,url):
+    """Probe a public unencrypted playlist, not segments or camera devices."""
+    for _ in range(3):
+        if not allowed(url) or not public_hls(url):
+            return 'unreviewed',None
+        status,body=client.fetch(url)
+        if status!=200:
+            return str(status),None
+        if not body.lstrip().startswith('#EXTM3U') or '#EXT-X-ENDLIST' in body or '#EXT-X-KEY' in body:
+            return 'not-open-live',None
+        items=[v.strip() for v in body.splitlines() if v.strip() and not v.startswith('#')]
+        if not items:
+            return 'empty',None
+        if '#EXTINF' not in body:
+            url=urljoin(url,items[0]);continue
+        seq=re.search(r'(?m)^#EXT-X-MEDIA-SEQUENCE:(\d+)',body)
+        if not seq:
+            return 'no-sequence',None
+        return 'media',(int(seq.group(1)),key(items[-1]))
+    return 'nested',None
+
+
+def probe_manifest_pair(client,url,wait=12):
+    """Advancing HLS media sequence is transport evidence only, never proof of a live camera."""
+    status,first=manifest_snapshot(client,url)
+    if first is None:return 'first-'+status
+    time.sleep(wait)
+    status,second=manifest_snapshot(client,url)
+    if second is None:return 'second-'+status
+    if second[0]>first[0] and second[1]!=first[1]:return 'advancing-manifest'
+    return 'not-advancing'
+
+
+def audit_transient(summary,urls,client,reviewed,video_check,manifest_check,cycle):
+    # Never keep or publish URLs, frames, signed player URLs or media keys.
+    rows={r['fingerprint']:r for r in summary['candidates']}
+    if video_check:
+        for fp in sorted(reviewed & urls.keys()):
+            result,frame=sample(urls[fp]);r=rows[fp]
+            r['sample_status']=result['status']
+            if frame is not None:
+                r.update(width=result['width'],height=result['height'],playlist_timestamp=result['timestamp'],playlist_time=result.get('playlist_time'),playlist_time_status=result.get('playlist_time_status','absent'))
+            del frame
+    if manifest_check:
+        candidates=sorted(set(urls)-reviewed)
+        if candidates:
+            offset=(cycle*MAX_CANDIDATE_PROBES)%len(candidates)
+            candidates=(candidates[offset:]+candidates[:offset])[:MAX_CANDIDATE_PROBES]
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                for fp,status in zip(candidates,pool.map(lambda fp:probe_manifest_pair(client,urls[fp]),candidates)):
+                    rows[fp]['transport_status']=status
+    summary['reviewed_sampled']=sum('sample_status' in r for r in rows.values())
+    summary['manifest_probed']=sum('transport_status' in r for r in rows.values())
+    summary['advancing_manifests']=sum(r.get('transport_status')=='advancing-manifest' for r in rows.values())
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--catalog', type=int, help='One catalog index; overrides multi-root rotation')
-    parser.add_argument('--roots', type=int, default=4, help='Catalog roots per hourly run')
+    parser.add_argument('--roots', type=int, default=min(len(SOURCES),MAX_ROOTS), help='Catalog roots per hourly run')
+    parser.add_argument('--workers', type=int, default=MAX_WORKERS, choices=range(1,MAX_WORKERS+1))
+    parser.add_argument('--manifest-check',action='store_true',help='Bounded double public HLS playlist check; never count as verified live video')
     parser.add_argument('--pages', type=int, default=12, help='Page limit per catalog')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--video-check', action='store_true')
@@ -247,23 +425,12 @@ def main():
     if args.catalog is not None:
         plan=[(args.catalog % len(SOURCES),0)]
     else:
-        plan=schedule_roots(hour,args.roots)
+        plan=schedule_roots(hour,min(args.roots,len(SOURCES)))
     client=PublicCatalog()
-    reports=[]
-    sampled=set()
-    for index,cycle in plan:
-        root=SOURCES[index]
-        report=batch(root,client,reviewed-sampled,args.pages,args.video_check,cycle)
-        report['search_scope']=SCOPES.get(root,'Moscow / location review required')
-        report['cycle']=cycle
-        for row in report['candidates']:
-            if row['fingerprint'] in reviewed:
-                row['status']='reviewed-profile'
-            if 'sample_status' in row:
-                sampled.add(row['fingerprint'])
-        reports.append(report)
+    reports,urls=scan_plan(plan,client,reviewed,args.pages,args.workers)
     summary=merge_batches(reports)
-    report={'schema':2,'checked_at':now.isoformat(),'roots_checked':len(reports),**summary}
+    audit_transient(summary,urls,client,reviewed,args.video_check,args.manifest_check,hour)
+    report={'schema':3,'checked_at':now.isoformat(),'roots_checked':len(reports),**summary}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({k:v for k,v in report.items() if k!='candidates'}))

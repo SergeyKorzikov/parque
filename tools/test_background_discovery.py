@@ -74,3 +74,52 @@ class BackgroundDiscoveryTest(unittest.TestCase):
           </div><a href="https://unreviewed.example/camera">Москва</a>''')
         self.assertEqual(len(links),1)
         self.assertTrue(next(iter(links)).endswith('example.stream'))
+
+    def test_canonical_pagination_and_player_links(self):
+        from background_discovery import extract
+        root='https://world-cam.ru/cams/moscow-webcam-online/'
+        page=root+'?SECTION_CODE=moscow-webcam-online&PAGEN_1=2'
+        detail=root+'foo/'
+        player='https://videocam.online/wowza2.php?id=sample.stream'
+        links,_=extract(root,f'<a href="{page}#params">page</a><a href="{detail}#countries">detail</a><a href="{detail}#params">again</a><a href="{root}?param=active_from">sort</a><iframe src="{player}"></iframe><iframe src="https://video.example/secret"></iframe><iframe src="https://videocam.online/wowza2.php?token=no"></iframe>')
+        self.assertEqual(links,{page,detail,player})
+
+    def test_unknown_provider_is_review_only(self):
+        candidate='https://public.example/live/stream.m3u8'
+        class Browser:
+            def fetch(self,_):return 200, f'<video src="{candidate}"></video>'
+        urls={}
+        result=batch(HOD,Browser(),set(),transient=urls)
+        self.assertEqual(result['candidate_addresses'],1)
+        self.assertEqual(result['candidates'][0]['status'],'provider-review')
+        self.assertEqual(urls,{})
+        self.assertNotIn(candidate,str(result))
+
+    def test_manifest_sequence_is_transport_only(self):
+        from background_discovery import probe_manifest_pair, audit_transient
+        def body(seq):return f'#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:{seq}\n#EXTINF:6,\n{seq}.ts\n'
+        class Browser:
+            def __init__(self,values):self.values=iter(values)
+            def fetch(self,_):return 200, next(self.values)
+        self.assertEqual(probe_manifest_pair(Browser([body(1),body(2)]),PUBLIC,wait=0),'advancing-manifest')
+        self.assertEqual(probe_manifest_pair(Browser([body(1),body(1)]),PUBLIC,wait=0),'not-advancing')
+        self.assertEqual(probe_manifest_pair(Browser(['#EXTM3U\n#EXT-X-ENDLIST']),PUBLIC,wait=0),'first-not-open-live')
+        self.assertEqual(probe_manifest_pair(Browser([]),PUBLIC+'?token=secret',wait=0),'first-unreviewed')
+        summary={'candidates':[{'fingerprint':key(PUBLIC),'status':'candidate','provider':'rtsp2.videocam.online'}]}
+        with patch('background_discovery.probe_manifest_pair',return_value='advancing-manifest'),patch('background_discovery.sample') as sample:
+            audit_transient(summary,{key(PUBLIC):PUBLIC},Browser([]),set(),True,True,0)
+            sample.assert_not_called()
+        self.assertEqual(summary['advancing_manifests'],1)
+        self.assertEqual(summary['reviewed_sampled'],0)
+        self.assertEqual(summary['candidates'][0]['status'],'candidate')
+        self.assertNotIn(PUBLIC,str(summary))
+
+    def test_parallel_roots_dedup_transient_and_keep_order(self):
+        from background_discovery import scan_plan,SOURCES
+        class Browser:
+            def fetch(self,_):return 200,HTML
+        plan=[(0,1),(2,1),(5,1)]
+        reports,urls=scan_plan(plan,Browser(),set(),1,workers=3)
+        self.assertEqual([row['catalog'] for row in reports],[SOURCES[i] for i,_ in plan])
+        self.assertEqual(urls,{key(PUBLIC):PUBLIC})
+        self.assertTrue(all(row['candidate_addresses']==1 for row in reports))
