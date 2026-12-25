@@ -55,3 +55,16 @@ The combined initial and expansion batches returned 97 distinct URL strings in t
 Use python tools/moscow_catalog.py /private/review to gather candidates from four directories. Review location, terms and accessibility in candidates.json before running the same command with --sample. This is a subset of the sources reviewed manually. No guesses at device addresses, credentials or persistent storage on Pages.
 
 The [Metropolia project listing](https://novostroycity.ru/novostroiki/juzhnoportovyj/zhk-metropolija) supplies an approximate complex center. YOLOX-S found two groups of four and three stationary vehicles across three separate frames on the second view. The worker checks the fixed Moscow clock, scene alignment and classifier agreement. A minute stamp is rounded down and expires after 90 seconds. Glare, changed views and unreadable digits can suppress readings. No individual bay coordinates or verified vacancies. Other views lacked a validated combination of row, location and capture time. Personal opt-in use only. No imagery or stream link is bundled.
+
+## Persistent discovery and scheduled reports
+
+The 1,000-stream goal is tracked in [DISCOVERY_PROGRESS.json](DISCOVERY_PROGRESS.json). Four individually documented live profiles form the conservative baseline. The 46-candidate upper bound is historical; it is not a confirmed-live count and must never be added to new batches. Append new unique confirmed views only with capture-time evidence, public source attribution, location, and independent duplicate review. Keep URL fingerprints and proof descriptions; never commit raw video, direct stream URLs, credentials or identifying footage.
+
+The public repository uses standard GitHub-hosted runners (public-repository standard runner compute is included, see [GitHub billing and usage](https://docs.github.com/en/actions/concepts/billing-and-usage)). The read-only discovery workflow rotates 11 public catalogue roots, checks robots rules, limits pages and time, and publishes a small sanitized report. It samples video only for previously reviewed map profiles, and checks new candidates separately before deployment. Failures, robots refusals and decoded frames without verified uniqueness or capture time do not increase the verified count. The workflow can be run manually, and the hourly schedule can be delayed by GitHub. Reports are retained for three days. New confirmed profiles and durable progress records still require review and a PR. No paid runner or service is configured.
+
+To reproduce a batch with local dependencies installed:
+
+    python tools/background_discovery.py --catalog 9 --pages 8 --out /tmp/discovery-report.json
+    python -m unittest discover -s tools
+
+The report is an input for the next discovery/review run. The scheduled workflow does not itself publish newly found camera links or claim parking availability.

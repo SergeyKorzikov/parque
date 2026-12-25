@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "goal_unique_verified_moscow_live_streams": 1000,
+  "verified_live_streams": [
+    {
+      "profile_id": "metropolia",
+      "fingerprint": "761db173f7f920c3e11590913fa9875cf91a8f26f479415ab63cc5c1966c4209",
+      "evidence": "PR 12 and 0.6.1 mobile test, 2026-12-24 UTC",
+      "map_status": "area-estimate"
+    },
+    {
+      "profile_id": "salaryevo",
+      "fingerprint": "5a5e66f0a7b1aed06081fa2442215d3f24fac05ced3f740932597c1dce3fa57a",
+      "evidence": "PR 12 and 0.6.1 mobile test, 2026-12-24 UTC",
+      "map_status": "area-estimate"
+    },
+    {
+      "profile_id": "green",
+      "fingerprint": "f3cb1fa1042e6c796e63203c799b6efe05088756ad818f635aeeb335c181241b",
+      "evidence": "PR 12 and 0.6.1 mobile test, 2026-12-24 UTC",
+      "map_status": "area-estimate"
+    },
+    {
+      "profile_id": "bay",
+      "fingerprint": "d4b0367fa4125508092886ec9308f4ecdf966eac0d30eef6793de5a9f1347945",
+      "evidence": "PR 12 and 0.6.1 mobile test, 2026-12-24 UTC",
+      "map_status": "area-estimate"
+    }
+  ],
+  "historical_audit_not_additive": {
+    "as_of": "2026-12-24",
+    "hls_addresses": 97,
+    "attempted": 87,
+    "at_least_one_decoded_image": 57,
+    "candidate_view_upper_bound_after_exclusions": 46,
+    "note": "No complete distinct-view evidence ledger survived the prior audit. Reconcile candidates against this history rather than adding numbers. The four individually documented profiles are the conservative verified baseline."
+  },
+  "source_queue": [
+    {
+      "source": "Hodstroitelstva Moscow construction index",
+      "public_page": "https://www.hodstroitelstva.ru/spb/construction-photos",
+      "status": "page-discovery",
+      "review": "20 project pages inspected; 42 embedded player URLs and 3 direct HLS links advertised; video not yet verified, embedded links can duplicate existing feeds."
+    },
+    {
+      "source": "Geocam Moscow",
+      "public_page": "https://www.geocam.ru/in/moscow/",
+      "status": "previous-access-errors"
+    },
+    {
+      "source": "Zelenograd public catalog",
+      "public_page": "https://camrealtime.ru/zelenograd-veb-kamery/",
+      "status": "candidate-pages"
+    },
+    {
+      "source": "CamRealtime, YouWebcams, NovostroyCity, WorldCam, Webcam-Oko, Vits",
+      "status": "previous-hls-audit"
+    }
+  ],
+  "most_recent_catalog_batch": {
+    "date": "2026-12-25",
+    "reports": [
+      {
+        "schema": 1,
+        "checked_at": "2026-12-25T06:31:15.238085+00:00",
+        "catalog": "https://camrealtime.ru/moskva/",
+        "pages_checked": 1,
+        "page_statuses": {
+          "robots-or-unavailable": 1
+        },
+        "queue_remaining": 0,
+        "candidate_addresses": 0
+      },
+      {
+        "schema": 1,
+        "checked_at": "2026-12-25T06:31:15.284712+00:00",
+        "catalog": "https://camrealtime.ru/zelenograd-veb-kamery/",
+        "pages_checked": 1,
+        "page_statuses": {
+          "robots-or-unavailable": 1
+        },
+        "queue_remaining": 0,
+        "candidate_addresses": 0
+      },
+      {
+        "schema": 1,
+        "checked_at": "2026-12-25T06:31:16.026774+00:00",
+        "catalog": "https://youwebcams.org/location/moskva/",
+        "pages_checked": 8,
+        "page_statuses": {
+          "200": 8
+        },
+        "queue_remaining": 59,
+        "candidate_addresses": 2
+      },
+      {
+        "schema": 1,
+        "checked_at": "2026-12-25T06:31:15.765170+00:00",
+        "catalog": "https://www.webcam-oko.ru/veb-kamery-moskvy-onlayn-v-realnom-vr/",
+        "pages_checked": 1,
+        "page_statuses": {
+          "robots-or-unavailable": 1
+        },
+        "queue_remaining": 0,
+        "candidate_addresses": 0
+      },
+      {
+        "schema": 1,
+        "checked_at": "2026-12-25T06:31:15.611012+00:00",
+        "catalog": "https://www.world-cam.ru/cams/moscow-webcam-online/",
+        "pages_checked": 8,
+        "page_statuses": {
+          "200": 8
+        },
+        "queue_remaining": 90,
+        "candidate_addresses": 0
+      },
+      {
+        "schema": 1,
+        "checked_at": "2026-12-25T06:31:15.268318+00:00",
+        "catalog": "https://novostroycity.ru/sitemap.xml",
+        "pages_checked": 8,
+        "page_statuses": {
+          "200": 8
+        },
+        "queue_remaining": 48,
+        "candidate_addresses": 0
+      },
+      {
+        "schema": 1,
+        "checked_at": "2026-12-25T06:31:15.643653+00:00",
+        "catalog": "https://vits.tv/ru/cam-city/moscow/",
+        "pages_checked": 8,
+        "page_statuses": {
+          "200": 8
+        },
+        "queue_remaining": 4,
+        "candidate_addresses": 4
+      },
+      {
+        "schema": 1,
+        "checked_at": "2026-12-25T06:30:56.544835+00:00",
+        "catalog": "https://www.hodstroitelstva.ru/spb/construction-photos",
+        "pages_checked": 1,
+        "page_statuses": {
+          "robots-or-unavailable": 1
+        },
+        "queue_remaining": 0,
+        "candidate_addresses": 0
+      }
+    ],
+    "candidate_fingerprints": [
+      "4165775f5082745546b42c02cb2ab29e282ad3c337997926dd5372dbc8c10ca0",
+      "6848cc7b02f93c0a3689747dbd6e55b83b8fbba1d4548a5e9e700d618685f7f2",
+      "88bdedf50cde921cc75ec5443bebaa626da637d4eb88279410c42cd74a84c03b",
+      "b5357d62558820043c34024b96c550c4c96cd09fb556b8f2bc8e203a0ed93291",
+      "c86a47bb70b6ee4b61351e2254de805d6006d40970250387852f2616f259d1b8",
+      "d9104140b33b1a577ffe7c8b5df9fe2a6eb7579544f755c0491e4a61f0e705b7"
+    ],
+    "new_verified_unique_streams": 0
+  }
+}
