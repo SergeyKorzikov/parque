@@ -7,6 +7,15 @@ on:
     paths:
       - 'tools/background_discovery.py'
       - 'tools/test_background_discovery.py'
+      - 'tools/public_players.py'
+      - 'tools/catalog.py'
+      - 'tools/render_public.py'
+      - 'tools/review_layout.py'
+      - 'tools/test_public_players.py'
+      - 'tools/test_review_layout.py'
+      - 'tools/parking_operators.py'
+      - 'tools/test_parking_operators.py'
+      - 'tools/test_catalog.py'
       - '.github/workflows/camera-discovery.yml'
 permissions:
   contents: read
@@ -23,8 +32,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install requests beautifulsoup4 opencv-python-headless numpy
-      - run: python -m unittest discover -s tools -p 'test_background_discovery.py'
+      - run: python -m pip install requests beautifulsoup4 opencv-python-headless numpy playwright
+      - run: python -m unittest discover -s tools -p 'test_*.py'
       - if: github.event_name != 'pull_request'
         run: |
           sudo apt-get update -qq
@@ -36,4 +45,32 @@ jobs:
         with:
           name: discovery-summary
           path: /tmp/parque-discovery/report.json
+          retention-days: 7
+
+  rendered-listings:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests beautifulsoup4 opencv-python-headless numpy playwright
+      - name: Check public rendered listings
+        shell: bash
+        run: |
+          if command -v google-chrome >/dev/null; then
+            chromium_args=(--chromium "$(command -v google-chrome)")
+          else
+            python -m playwright install --with-deps chromium --only-shell
+            chromium_args=()
+          fi
+          limit=8
+          if [ "${{ github.event_name }}" = pull_request ]; then limit=4; fi
+          python tools/render_public.py --limit "$limit" "${chromium_args[@]}" --out /tmp/parque-discovery/rendered.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rendered-listing-summary
+          path: /tmp/parque-discovery/rendered.json
           retention-days: 7

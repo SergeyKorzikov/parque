@@ -139,3 +139,56 @@ if __name__=='__main__':
     if args.save_urls:
         with (args.scratch/'feeds.json').open('x') as output:
             json.dump(list(found),output)
+
+def decode_still(data):
+    """Decode bounded image bytes without treating receipt time as capture time."""
+    if not data or len(data)>5_000_000:return None
+    image=cv.imdecode(np.frombuffer(data,np.uint8),cv.IMREAD_COLOR)
+    if image is None or image.size>30_000_000:return None
+    return image
+
+
+def first_jpeg(data):
+    """Extract a completed first JPEG from a bounded multipart byte prefix."""
+    start=data.find(b'\xff\xd8')
+    if start<0:return None
+    end=data.find(b'\xff\xd9',start+2)
+    return data[start:end+2] if end>=0 else None
+
+
+def sample_image(url,kind,client):
+    """One image from a previously reviewed, expressly permitted media URL.
+
+    Caller must first authorize the physical view and source use; robots
+    and host restrictions are checked here too. No recording or inference of
+    capture time; snapshots and multipart streams need independent time proof.
+    """
+    from public_players import clean
+    result={'key':sha256(url.encode()).hexdigest(),'kind':kind,'status':'provider-review',
+            'playlist_time':None,'playlist_time_status':'absent'}
+    if kind not in ('snapshot','mjpeg') or not clean(url,url) or not allowed(url) or not client.permitted(url):
+        return result,None
+    try:
+        with requests.get(url,headers={'User-Agent':'parque-public-catalog-check/1.0'},
+                          timeout=(5,10),stream=True,allow_redirects=False) as response:
+            if response.status_code!=200:
+                result['status']='http-'+str(response.status_code);return result,None
+            mime=response.headers.get('Content-Type','').lower()
+            if kind=='mjpeg' and not mime.startswith('multipart/x-mixed-replace') or kind=='snapshot' and not mime.startswith('image/'):
+                result['status']='unexpected-media-type';return result,None
+            data=bytearray()
+            started=time.monotonic()
+            image=None
+            for block in response.iter_content(8192):
+                data.extend(block)
+                if len(data)>5_000_000 or time.monotonic()-started>10:break
+                if kind=='mjpeg' and (jpeg:=first_jpeg(data)):
+                    image=decode_still(jpeg);break
+            else:
+                if kind=='snapshot':image=decode_still(data)
+            if image is not None:
+                result.update(status='decoded',width=image.shape[1],height=image.shape[0])
+                return result,image
+            result['status']='decode-failed'
+    except requests.RequestException as e:result['status']=type(e).__name__
+    return result,None

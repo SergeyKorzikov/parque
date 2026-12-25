@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { zones } from './parkRide'
 
-const tabs = ['Park & Ride', 'Satellite']
+const tabs = ['Park & Ride', 'Satellite', 'Operator data']
 const normalize = (value: string) => value.toLowerCase().replaceAll('ё','е').trim()
 const imagery = 'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image/jpeg&SRS=EPSG:4326&BBOX=36.7,55.1,38.1,56.1&WIDTH=512&HEIGHT=640&TIME='
 
@@ -63,6 +63,20 @@ export function Moscow({close, initial}:{close:()=>void; initial:number}) {
       {matches.map(([id,district,address,street],i)=><a className="mos-row" key={i} href={'https://www.openstreetmap.org/search?query='+encodeURIComponent('Москва, '+address)} target="_blank" rel="noreferrer">
         <b>{id} · {district} {street?'· On-street':''} ↗</b><span lang="ru">{address}</span>
       </a>)}
+    </>}
+    {tab===2 && <>
+      <a className="mos-row" href="https://parking.mos.ru/" target="_blank" rel="noreferrer">
+        <b>Moscow Parking ↗</b><span>Official city parking directory. Availability is shown by the operator where supported.</span>
+      </a>
+      <a className="mos-row" href="https://parking.svo.su/" target="_blank" rel="noreferrer">
+        <b>Sheremetyevo Parking ↗</b><span>Moscow region · The airport operator publishes live free-space counts.</span>
+      </a>
+      <a className="mos-row" href="https://parking.svo.su/en/occupiedplaces" target="_blank" rel="noreferrer">
+        <b>Sheremetyevo parking map ↗</b><span>Official space availability diagram.</span>
+      </a>
+      <a className="mos-row" href="https://a1park.com/" target="_blank" rel="noreferrer">
+        <b>A1 PARK ↗</b><span>Commercial parking booking inventory, not measured street occupancy.</span>
+      </a>
     </>}
     {tab===1 && <>
       <h3>Moscow region {sat.date&&"· "+sat.date+" UTC"}</h3>

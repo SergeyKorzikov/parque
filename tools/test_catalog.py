@@ -55,3 +55,16 @@ class MoscowTest(unittest.TestCase):
             <video src="https://rtsp2.videocam.online/demo/playlist.m3u8?token=secret"></video>''')
         self.assertEqual(links,{'https://www.webcam-oko.ru/moskva-test/'})
         self.assertEqual(feeds,{'https://rtsp2.videocam.online/demo/playlist.m3u8'})
+
+class TestImageMedia(unittest.TestCase):
+    def test_bounded_snapshot_and_mjpeg(self):
+        from catalog import decode_still,first_jpeg
+        import cv2 as cv
+        import numpy as np
+        ok,encoded=cv.imencode('.jpg',np.zeros((48,64,3),np.uint8))
+        self.assertTrue(ok)
+        data=encoded.tobytes()
+        self.assertEqual(decode_still(data).shape,(48,64,3))
+        self.assertEqual(first_jpeg(b'--test\r\nContent-Type: image/jpeg\r\n\r\n'+data+b'--end'),data)
+        self.assertIsNone(first_jpeg(data[:-3]))
+        self.assertIsNone(decode_still(b'invalid'))
