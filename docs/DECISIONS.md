@@ -22,3 +22,6 @@ Implementation decisions for 0.1:
 - PWA manifest and a network-only service worker navigation fallback for offline use; do not cache or prefetch provider tiles. No genuinely offline map or observations.
 - No backend, registration, prediction, pricing, routing or CV in v0.1.
 - The first initialization commit contains only README; founder expressly approved this so a feature branch/PR can exist.
+
+### 0.6.9 — Parking-first public UI
+The camera registry is engineering input, not a product layer. The public interface displays geographic parking facilities and automatically received recent parking observations; it does not offer camera viewing links or pretend that camera coordinates are parking coordinates. Use a real raster street map fallback for non-WebGL devices. No invented vacancy; aggregate integration is optional and default Moscow readings are empty until an authorized persistent collector is configured.

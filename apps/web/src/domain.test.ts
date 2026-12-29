@@ -169,20 +169,36 @@ test('City Bay overlay reads independently on dark and bright backgrounds, rejec
   }
 })
 
-import {cameraRows,overviewBounds,overviewPoints,savedSourceValues} from './cameraHome.ts'
-test('bare Moscow home shows every reviewed profile without a URL or fabricated data',()=>{
+
+import {cameraRows,observedRows,validReading,savedSourceValues} from './cameraHome.ts'
+import {visibleTileKeys,tileTemplate,tileUrl} from './parkingTiles.ts'
+test('clean Moscow home never renders an unobserved camera site',()=>{
   const rows=cameraRows(true,{},{},false,{})
   assert.equal(rows.length,profiles.length)
-  assert.ok(rows.every(r=>r.reading===null&&r.status==='Connect a permitted feed'))
+  assert.ok(rows.every(r=>r.reading===null))
+  assert.deepEqual(observedRows(rows),[])
   assert.deepEqual(cameraRows(false,{},{},false,{}),[])
-  assert.ok(overviewPoints.every(([x,y])=>x>=overviewBounds[0][0]&&x<=overviewBounds[1][0]&&y>=overviewBounds[0][1]&&y<=overviewBounds[1][1]))
-})
-test('disconnected and out-of-view camera rows remain visible with unknown availability',()=>{
-  const row=cameraRows(true,{metropolia:'https://example.test/feed'},{},false,{},[0,0,1,1])
-  assert.equal(row.length,profiles.length)
-  assert.equal(row[0].status,'Outside map view')
-  assert.equal(row[0].reading,null)
-  assert.equal(cameraRows(true,{},{},true,{}).length,profiles.length)
   assert.deepEqual(savedSourceValues('bad'),[])
   assert.deepEqual(savedSourceValues(JSON.stringify([null,'http://example.test/a','https://example.test/a'])),['https://example.test/a'])
+})
+test('only fresh verified parking readings can enter the public map automatically',()=>{
+  const profile=profiles[0],time=Date.now(),states=profile.boxes.map(()=> 'unknown' as const)
+  const reading={time,states:['occupied',...states.slice(1)] as import('./views.ts').State[]}
+  const live={profile,reading,status:'Updated'}
+  const rows=cameraRows(true,{},{},false,{[profile.id]:live})
+  assert.deepEqual(observedRows(rows)[0].reading,reading)
+  assert.equal(observedRows(rows,time+90000).length,0)
+  assert.deepEqual(observedRows([{profile,reading:{time,states},status:'Updated'}]),[])
+  assert.equal(validReading(profile,{time,states:['free',...states.slice(1)]},time),null)
+  assert.equal(validReading(profile,{time,states:['occupied']},time),null)
+  assert.equal(validReading(profile,{time:time+4000,states:reading.states},time),null)
+})
+test('raster fallback reads only bounded visible parking tiles',()=>{
+  const keys=visibleTileKeys([37.60,55.75,37.63,55.77])
+  assert.ok(keys.length>0&&keys.length<=16)
+  assert.ok(keys.every(k=>k.z===14))
+  assert.deepEqual(visibleTileKeys([0,0,180,70]),[])
+  assert.throws(()=>tileTemplate({tiles:['https://example.test/{z}/{x}/{y}']}))
+  const url=tileTemplate({tiles:['https://tiles.openfreemap.org/planet/{z}/{x}/{y}.pbf']})
+  assert.equal(tileUrl(url,{z:14,x:9904,y:5121}),'https://tiles.openfreemap.org/planet/14/9904/5121.pbf')
 })

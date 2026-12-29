@@ -1,6 +1,4 @@
 import type {Live} from './useRow'
-import {publicViews} from './publicViews'
-import {overviewBounds} from './cameraHome'
 import {SG} from './hdb'
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
@@ -37,12 +35,9 @@ function fitDemo(map: MapLibreMap, duration = 750) {
   map.fitBounds(DEMO_BOUNDS, { padding, maxZoom: 17, duration, essential: false })
 }
 
-/** Home must display the reviewed Moscow camera areas before any feed is connected. */
-function fitCameras(map: MapLibreMap,duration=0){
-  map.resize()
-  const narrow=map.getContainer().clientWidth<700
-  const padding=narrow?{top:65,right:75,bottom:58,left:75}:{top:75,right:100,bottom:75,left:100}
-  map.fitBounds(overviewBounds,{padding,maxZoom:11,duration,bearing:0,pitch:0,essential:false})
+/** The home viewport shows actual mapped parking POIs, not camera locations. */
+function fitParking(map: MapLibreMap,duration=0){
+  map.resize();map.easeTo({center:START,zoom:START_ZOOM,duration,bearing:0,pitch:0,essential:false})
 }
 
 function tuneBasemap(map: MapLibreMap) {
@@ -140,7 +135,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       locationMarker.current = new maplibregl.Marker({ element: dot }).setLngLat(center).addTo(map)
       map.flyTo({ center, zoom: 16, duration: 900, essential: false })
     },
-    reset: () => { const map = mapRef.current; if (!map) return; if (latest.current.mode === 'demo') fitDemo(map); else if(!latest.current.sg)fitCameras(map,750); else map.flyTo({center:SG,zoom:START_ZOOM,bearing:0,pitch:0,duration:850}) },
+    reset: () => { const map = mapRef.current; if (!map) return; if (latest.current.mode === 'demo') fitDemo(map); else if(!latest.current.sg)fitParking(map,750); else map.flyTo({center:SG,zoom:START_ZOOM,bearing:0,pitch:0,duration:850}) },
   }), [])
 
   useEffect(() => {
@@ -152,7 +147,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       const demo = latest.current.mode === 'demo'
       map = new maplibregl.Map({
         container: element.current,
-        style: BASEMAP, center: latest.current.sg ? SG : demo ? DEMO_CENTER : [37.59,55.74], zoom: latest.current.sg ? START_ZOOM : demo ? 17 : 9,
+        style: BASEMAP, center: latest.current.sg ? SG : demo ? DEMO_CENTER : START, zoom: latest.current.sg ? START_ZOOM : demo ? 17 : START_ZOOM,
         minZoom: 1, maxZoom: 20, pitch: 0, dragRotate: false, maxPitch: 0,
         attributionControl: false, renderWorldCopies: false,
       })
@@ -225,9 +220,9 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
         syncStations(map,latest.current)
         readyRef.current = true
         updateLayers(map, latest.current)
-        latest.current.onState(hadError || !map.getLayer(ids.real) ? 'degraded' : 'ready')
+        latest.current.onState(!map.getLayer(ids.real) && !latest.current.sg && latest.current.mode==='real' ? 'unavailable' : hadError ? 'degraded' : 'ready')
         if (latest.current.mode === 'demo') fitDemo(map, 0)
-        else if (!latest.current.sg) fitCameras(map)
+        else if (!latest.current.sg) fitParking(map)
         reportViewport()
         refreshVisible()
       } catch (error) {
@@ -258,7 +253,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
     if (initializedMode.current === props.mode) return
     initializedMode.current = props.mode
     if (props.mode === 'demo' && mapRef.current) fitDemo(mapRef.current)
-    else if(mapRef.current&&!latest.current.sg)fitCameras(mapRef.current,800)
+    else if(mapRef.current&&!latest.current.sg)fitParking(mapRef.current,800)
     else mapRef.current?.flyTo({center:SG,zoom:START_ZOOM,duration:800,essential:false})
   }, [props.mode])
   useEffect(()=>{
@@ -267,13 +262,14 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
   useEffect(()=>{
     const map=mapRef.current
     if(!map)return
-    const remove=props.live.map(({profile,reading})=>{
+    if(!props.layers.availability||props.sg||props.mode==='demo')return
+    const remove=props.live.filter(r=>r.reading&&r.reading.states.some(s=>s!=='unknown')).map(({profile,reading})=>{
       const area=profile.area
       const badge=document.createElement('button')
-      badge.className=profile.boxes.length>10?'row-marker dense':'row-marker'
+      badge.className='row-marker '+(reading?.states.includes('occupied')?'observed-occupied':'observed-free')
       badge.type='button'
-      badge.setAttribute('aria-label',profile.name+' parking camera area · '+(reading?'Recent area estimate':'Availability unknown'))
-      badge.dataset.cameraProfile=profile.id
+      badge.setAttribute('aria-label',profile.name+' recent parking observations')
+      badge.dataset.parkingObservation=profile.id
       badge.addEventListener('click',e=>{
         e.stopPropagation()
         map.flyTo({center:area,zoom:14,duration:700})
@@ -283,29 +279,22 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       caption.title='Approximate area'
       const text=document.createElement('div')
       text.className='row-count'
-      text.textContent=reading?reading.states.filter(s=>s==='occupied').length+' of '+profile.boxes.length+' likely occupied':'Availability unknown'
-      const dots=document.createElement('div')
-      dots.className='row-dots'
-      for(let i=0;i<profile.boxes.length;i++){
-        const dot=document.createElement('i')
-        dot.className='dot '+(reading?.states[i]??'unknown')
-        dot.title='Position '+(i+1)+' · '+(reading?.states[i]??'unknown')
-        dots.append(dot)
-      }
-      badge.append(caption,text,dots)
+      text.textContent=reading?reading.states.filter(s=>s==='occupied').length+' occupied'+(reading.states.includes('free')?' · '+reading.states.filter(s=>s==='free').length+' free':''):''
+      badge.append(caption,text)
       if(reading){
         const stamp=document.createElement('small')
         stamp.textContent=new Date(reading.time).toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'})+' MSK · Area estimate'
         badge.append(stamp)
       }
       const marker=new maplibregl.Marker({element:badge,anchor:'center'}).setLngLat(area).addTo(map)
-      const details=(profile.slots??[]).map(({point},i)=>{
+      const details=(profile.slots??[]).flatMap(({point},i)=>{
+        if(!profile.slots?.[i]?.designated||reading?.states[i]==='unknown')return []
         const el=document.createElement('div')
         const state=reading?.states[i]??'unknown'
         el.className='bay-status '+state
         el.textContent=String(i+1)
         el.title=profile.name+' · '+(i+1)+' · '+state
-        return {el,marker:new maplibregl.Marker({element:el}).setLngLat(point).addTo(map)}
+        return [{el,marker:new maplibregl.Marker({element:el}).setLngLat(point).addTo(map)}]
       })
       const scale=()=>{
         badge.classList.toggle('compact',map.getZoom()<11||map.getZoom()>15)
@@ -317,37 +306,6 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       return ()=>{map.off("zoom",scale);marker.remove();details.forEach(d=>d.marker.remove())}
     })
     return ()=>remove.forEach(fn=>fn())
-  },[props.live])
-  const connectedProfileIds=props.live.map(row=>row.profile.id).sort().join(',')
-  useEffect(()=>{
-    const map=mapRef.current
-    if(!map||props.sg||props.mode==='demo'||!props.layers.coverage)return
-    const markers=publicViews.filter(view=>!connectedProfileIds.split(',').includes(view.relatedProfile??'invalid')).map(view=>{
-      const link=document.createElement('a')
-      link.className='public-view-marker'
-      link.href=view.page
-      link.target='_blank'
-      link.rel='noopener noreferrer'
-      link.setAttribute('aria-label',view.name+' public view (opens source; availability unknown)')
-      link.title='Opens public viewing page · availability unknown'
-      const name=document.createElement('strong')
-      name.textContent=view.name+(view.additionalViews?.length?' · '+(view.additionalViews.length+1)+' views':'')+' ↗'
-      const label=document.createElement('small')
-      label.textContent=view.scene==='panorama'?'Panorama · no parking data':'Public view · Unknown'
-      link.append(name,label)
-      link.addEventListener('click',e=>e.stopPropagation())
-      const marker=new maplibregl.Marker({element:link,anchor:'center'}).setLngLat(view.area).addTo(map)
-      const scale=()=>{
-        const compact=map.getZoom()<11
-        link.classList.toggle('compact',compact||map.getZoom()>15)
-        link.classList.toggle('overview-pin',compact)
-        marker.setOffset([0,0])
-      }
-      scale()
-      map.on('zoom',scale)
-      return ()=>{map.off('zoom',scale);marker.remove()}
-    })
-    return ()=>markers.forEach(remove=>remove())
-  },[props.sg,props.mode,props.layers.coverage,connectedProfileIds])
+  },[props.live,props.layers.availability,props.sg,props.mode])
   return <div className="map-canvas"  ref={element} aria-label="Interactive global parking map" />
 })
