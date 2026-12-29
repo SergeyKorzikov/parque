@@ -165,3 +165,13 @@ class BackgroundDiscoveryTest(unittest.TestCase):
             self.assertEqual(client.fetch(PUBLIC),(200,'second'))
         self.assertEqual(fetch.call_count,3)
         self.assertEqual(len(client.listing_cache),1)
+
+    def test_probe_order_prioritizes_unchecked_over_repeated(self):
+        from background_discovery import probe_order
+        old={f'old{k:03d}' for k in range(60)}
+        new={'new-1','new-2'}
+        attempts={fp:4 for fp in old}
+        result=probe_order(old|new,52,attempts)
+        self.assertEqual(set(result[:2]),new)
+        self.assertEqual(len(result),24)
+        self.assertEqual(len(set(result)),24)

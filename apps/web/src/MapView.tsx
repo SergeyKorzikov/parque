@@ -1,5 +1,6 @@
 import type {Live} from './useRow'
 import {publicViews} from './publicViews'
+import {overviewBounds} from './cameraHome'
 import {SG} from './hdb'
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
@@ -34,6 +35,14 @@ function fitDemo(map: MapLibreMap, duration = 750) {
   const narrow = map.getContainer().clientWidth < 600
   const padding = narrow ? { top: 57, right: 58, bottom: 115, left: 18 } : { top: 60, right: 70, bottom: 115, left: 35 }
   map.fitBounds(DEMO_BOUNDS, { padding, maxZoom: 17, duration, essential: false })
+}
+
+/** Home must display the reviewed Moscow camera areas before any feed is connected. */
+function fitCameras(map: MapLibreMap,duration=0){
+  map.resize()
+  const narrow=map.getContainer().clientWidth<700
+  const padding=narrow?{top:65,right:75,bottom:58,left:75}:{top:75,right:100,bottom:75,left:100}
+  map.fitBounds(overviewBounds,{padding,maxZoom:11,duration,bearing:0,pitch:0,essential:false})
 }
 
 function tuneBasemap(map: MapLibreMap) {
@@ -131,7 +140,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       locationMarker.current = new maplibregl.Marker({ element: dot }).setLngLat(center).addTo(map)
       map.flyTo({ center, zoom: 16, duration: 900, essential: false })
     },
-    reset: () => { const map = mapRef.current; if (!map) return; if (latest.current.mode === 'demo') fitDemo(map); else map.flyTo({ center: latest.current.live.length>1 ? [37.55,55.712] : latest.current.live[0]?.profile.area ?? ( latest.current.sg ? SG : START), zoom: latest.current.live.length>1 ? 8.65 : latest.current.live.length ? 14 : START_ZOOM, bearing: 0, pitch: 0, duration: 850 }) },
+    reset: () => { const map = mapRef.current; if (!map) return; if (latest.current.mode === 'demo') fitDemo(map); else if(!latest.current.sg)fitCameras(map,750); else map.flyTo({center:SG,zoom:START_ZOOM,bearing:0,pitch:0,duration:850}) },
   }), [])
 
   useEffect(() => {
@@ -143,7 +152,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       const demo = latest.current.mode === 'demo'
       map = new maplibregl.Map({
         container: element.current,
-        style: BASEMAP, center: latest.current.live.length>1 ? [37.55,55.712] : latest.current.live[0]?.profile.area ?? ( latest.current.sg ? SG : demo ? DEMO_CENTER : START), zoom: latest.current.live.length>1 ? 8.65 : latest.current.live.length ? 14 : demo ? 17 : START_ZOOM,
+        style: BASEMAP, center: latest.current.sg ? SG : demo ? DEMO_CENTER : [37.59,55.74], zoom: latest.current.sg ? START_ZOOM : demo ? 17 : 9,
         minZoom: 1, maxZoom: 20, pitch: 0, dragRotate: false, maxPitch: 0,
         attributionControl: false, renderWorldCopies: false,
       })
@@ -218,6 +227,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
         updateLayers(map, latest.current)
         latest.current.onState(hadError || !map.getLayer(ids.real) ? 'degraded' : 'ready')
         if (latest.current.mode === 'demo') fitDemo(map, 0)
+        else if (!latest.current.sg) fitCameras(map)
         reportViewport()
         refreshVisible()
       } catch (error) {
@@ -248,7 +258,8 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
     if (initializedMode.current === props.mode) return
     initializedMode.current = props.mode
     if (props.mode === 'demo' && mapRef.current) fitDemo(mapRef.current)
-    else mapRef.current?.flyTo({ center: latest.current.live.length>1 ? [37.55,55.712] : latest.current.live[0]?.profile.area ?? ( latest.current.sg ? SG : START), zoom: latest.current.live.length>1 ? 8.65 : latest.current.live.length ? 14 : START_ZOOM, duration: 800, essential: false })
+    else if(mapRef.current&&!latest.current.sg)fitCameras(mapRef.current,800)
+    else mapRef.current?.flyTo({center:SG,zoom:START_ZOOM,duration:800,essential:false})
   }, [props.mode])
   useEffect(()=>{
     if(readyRef.current && mapRef.current) syncStations(mapRef.current,props)
@@ -261,6 +272,8 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       const badge=document.createElement('button')
       badge.className=profile.boxes.length>10?'row-marker dense':'row-marker'
       badge.type='button'
+      badge.setAttribute('aria-label',profile.name+' parking camera area · '+(reading?'Recent area estimate':'Availability unknown'))
+      badge.dataset.cameraProfile=profile.id
       badge.addEventListener('click',e=>{
         e.stopPropagation()
         map.flyTo({center:area,zoom:14,duration:700})
@@ -295,8 +308,8 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
         return {el,marker:new maplibregl.Marker({element:el}).setLngLat(point).addTo(map)}
       })
       const scale=()=>{
-        badge.hidden=map.getZoom()>15
-        badge.classList.toggle('compact',map.getZoom()<11)
+        badge.classList.toggle('compact',map.getZoom()<11||map.getZoom()>15)
+        badge.classList.toggle('overview-pin',map.getZoom()<11)
         for(const {el} of details)el.hidden=map.getZoom()<19
       }
       scale()
@@ -320,15 +333,15 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       const name=document.createElement('strong')
       name.textContent=view.name+' ↗'
       const label=document.createElement('small')
-      label.textContent='Public view · Unknown'
+      label.textContent=view.scene==='panorama'?'Panorama · no parking data':'Public view · Unknown'
       link.append(name,label)
       link.addEventListener('click',e=>e.stopPropagation())
       const marker=new maplibregl.Marker({element:link,anchor:'center'}).setLngLat(view.area).addTo(map)
       const scale=()=>{
         const compact=map.getZoom()<11
-        link.hidden=map.getZoom()>15
-        link.classList.toggle('compact',compact)
-        marker.setOffset(compact?[0,40]:[0,0])
+        link.classList.toggle('compact',compact||map.getZoom()>15)
+        link.classList.toggle('overview-pin',compact)
+        marker.setOffset([0,0])
       }
       scale()
       map.on('zoom',scale)

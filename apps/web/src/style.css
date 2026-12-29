@@ -59,3 +59,8 @@
 .row-marker.dense.compact .row-count{display:block;font-size:10px;color:#d0d3d7}
 .public-view-marker.compact{padding:6px 8px;font-size:11px}
 .public-view-marker.compact small{font-size:9px}
+
+.camera-heading{font-size:14px;margin:8px 0 2px;font-weight:650}.street section{border-bottom:1px solid #34373c;padding:3px 0 9px}.street section .street-link{font-weight:650}.street section div{font-size:12px;color:#aeb5bd}.row-marker.overview-pin{border-color:#c0c5cb;box-shadow:0 3px 8px #0008;padding:5px 7px;font-size:11px}.row-marker.overview-pin .row-dots,.row-marker.overview-pin .row-count{display:none}.row-marker.overview-pin strong::before{content:"● ";color:#bfc5ca}.public-view-marker.overview-pin{padding:3px 5px;font-size:10px;opacity:.92}.public-view-marker.overview-pin small{display:none}.public-view-marker.overview-pin strong::before{content:"○ ";color:#bfc5ca}
+@media(max-width:700px){.row-marker.overview-pin{font-size:10px;padding:4px 5px}.public-view-marker.overview-pin{font-size:9px;padding:3px 4px}}
+
+.camera-source-link{font-size:11px;color:#aeb5bd;text-underline-offset:3px;margin-left:4px}

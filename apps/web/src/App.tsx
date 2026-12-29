@@ -1,6 +1,7 @@
 import {type Live,identify} from './useRow'
 import {Camera,useCollector} from './registry'
 import {profiles} from './views'
+import {cameraRows,sourceStorageKey,savedSourceValues} from './cameraHome'
 import {publicViews} from './publicViews'
 import {Moscow} from './Moscow'
 import {useHdb} from './useHdb'
@@ -77,37 +78,42 @@ export function App() {
   const [results,setResults]=useState<Record<string,Live>>({})
   const send=useCallback((row:Live)=>setResults(old=>({...old,[row.profile.id]:row})),[])
   const remote=useCollector(local&&!demo&&!sg)
-  const live=ReactMemo(()=>demo||sg?[]:local?Object.values(remote):
-    profiles.filter(p=>sources[p.id]).map(profile=>{
-      const [x,y]=profile.area,b=viewport.bounds
-      if(b&&(x<b[0]||y<b[1]||x>b[2]||y>b[3]))return {profile,status:'Outside map view',reading:null}
-      return results[profile.id]??{profile,reading:null,status:'Checking camera…'}
-    }),[local,remote,results,sources,viewport,demo,sg])
-  const connected=live.length>0
+  const live=ReactMemo(()=>cameraRows(!demo&&!sg,sources,results,local,remote,viewport.bounds),[local,remote,results,sources,viewport,demo,sg])
+  const connectedCount=local?Object.keys(remote).length:Object.keys(sources).length
+  const connected=!demo&&!sg&&connectedCount>0
+  const active=live.filter(r=>!local&&sources[r.profile.id]&&r.status!=='Outside map view')
+  const [sourcesReady,setSourcesReady]=useState(false)
   useEffect(()=>{
     let active=true
     const args=new URLSearchParams(location.hash.slice(1))
-    void Promise.all(args.getAll('camera').slice(0,profiles.length).map(async url=>{
-      const p=await identify(url)
-      return p?[p.id,url]:null
+    const fragment=args.getAll('camera').slice(0,profiles.length)
+    let remembered:string[]=[]
+    try{remembered=savedSourceValues(sessionStorage.getItem(sourceStorageKey))}catch{/* storage unavailable */}
+    const inputs=fragment.length?fragment:remembered
+    void Promise.all(inputs.map(async url=>{
+      try{const p=await identify(url);return p?[p.id,url]:null}catch{return null}
     })).then(values=>{
-      if(!active||!values.length||location.hash.slice(1).split('=')[0]!=='camera')return
+      if(!active)return
       setSources(Object.fromEntries(values.filter(v=>v!==null)))
-      setError(values.includes(null))
-      if(values.includes(null))setConnect(true)
+      if(fragment.length&&values.includes(null)){setError(true);setConnect(true)}
+      setSourcesReady(true)
     })
     return ()=>{active=false}
   },[])
   useEffect(()=>{
-    if(live.length>1)map.current?.fly([37.55,55.712],8.65)
-    else if(live.length)map.current?.fly(live[0].profile.area,14)
-  },[live.length])
+    if(!sourcesReady)return
+    try{sessionStorage.setItem(sourceStorageKey,JSON.stringify(Object.values(sources)))}catch{/* storage unavailable */}
+  },[sources,sourcesReady])
+  useEffect(()=>{
+    if(!connected&&Object.keys(results).length)setResults({})
+  },[connected,results])
   function disconnect(){
     setLocal(false)
     setResults({})
     setSources({})
     setConnect(false)
     setError(false)
+    try{sessionStorage.removeItem(sourceStorageKey)}catch{/* storage unavailable */}
     history.replaceState(null,'','#moscow')
   }
   const {rows,message}=useHdb(sg)
@@ -115,7 +121,9 @@ export function App() {
   const current=sg?stations.find(p=>p.id===selected?.id):selected
   function city(next:boolean){
     setGeoMessage('')
-    disconnect()
+    setResults({})
+    setConnect(false)
+    setError(false)
     setSingapore(next)
     history.replaceState(null,'',next?'#singapore':'#moscow')
     setMode('real')
@@ -163,7 +171,7 @@ export function App() {
   const sourceAvailable = mapState === 'ready' || mapState === 'degraded'
 
   return <main className="app-shell">
-    {!local&&live.filter(r=>r.status!=='Outside map view').map(({profile})=>
+    {active.map(({profile})=>
       <Camera key={profile.id} source={sources[profile.id]} profile={profile} send={send}/>)}
     <header className="topbar">
       <a className="wordmark" href="./" aria-label="parque home">parque<span>.</span></a>
@@ -180,27 +188,29 @@ export function App() {
             <button aria-pressed={!demo&&!sg} className={!demo&&!sg ? 'active' : ''} onClick={() => city(false)}>Moscow</button>
             <button aria-pressed={sg} className={sg?'active':''} onClick={()=>city(true)}>Singapore</button>
           </div>
-          <p className="mode-copy"> {sg ? 'HDB car parks · '+message+'. Checks every minute while visible. Grey means no recent count.' : demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : connected ? 'Camera estimates by area. Red indicates a likely vehicle. Grey means unknown. Area labels hide at street level.' : 'Find nearby parking or look up a Park & Ride zone. Grey markers show locations with unknown availability.'}</p>
+          <p className="mode-copy"> {sg ? 'HDB car parks · '+message+'. Checks every minute while visible. Grey means no recent count.' : demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : connected ? 'Camera estimates by area. Red indicates a likely vehicle; grey means unknown.' : 'Camera areas are shown by default. Connect a permitted feed for current estimates. Grey means unknown.'}</p>
           {!sg&&!demo&&<div className="street">
+            <h2 className="camera-heading">{profiles.length} parking camera areas</h2>
+            <p>{connectedCount} connected · <button type="button" className="street-link" onClick={()=>map.current?.reset()}>Show all on map</button></p>
             {live.map(({profile,reading,status})=><section key={profile.id} aria-label={profile.name}>
-              <button className="street-link" onClick={()=>map.current?.fly(profile.area,14)}>{profile.name} ↗</button>
+              <button className="street-link" onClick={()=>map.current?.fly(profile.area,14)}>{profile.name} ↗</button> <a className="camera-source-link" href={profile.page} target="_blank" rel="noreferrer">Public page ↗</a>
               <div aria-live="polite">{reading?
-                <>{reading.states.filter(s=>s==='occupied').length} of {profile.boxes.length} positions appear occupied · {new Date(reading.time).toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'})} MSK</>:status}</div>
+                <>{reading.states.filter(s=>s==='occupied').length} of {profile.boxes.length} positions appear occupied · {new Date(reading.time).toLocaleTimeString('en-GB',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'})} MSK</>:status+' · Availability unknown'}</div>
             </section>)}
             {connected&&<>
               <p>Approximate areas · Vehicles may be outside marked bays. Updates about once a minute while visible.</p>
-              <button className="street-link" onClick={disconnect}>Disconnect {live.length>1?'cameras':'camera'}</button>
+              <button className="street-link" onClick={disconnect}>Disconnect {connectedCount>1?'cameras':'camera'}</button>
             </>}
             {local&&!connected&&<p>Waiting for local camera data…</p>}
-            {!local&&live.length<profiles.length&&(connect?<form onSubmit={async e=>{
+            {!local&&connectedCount<profiles.length&&(connect?<form onSubmit={async e=>{
               e.preventDefault()
               const value=String(new FormData(e.currentTarget).get('url')).trim()
               const profile=await identify(value)
               if(profile){setSources(old=>({...old,[profile.id]:value}));setConnect(false);setError(false)}
               else setError(true)
             }}>
-              <label>Salaryevo Park · Green Park · City Bay<input className="dest" name="url" type="url" placeholder="https://…/playlist.m3u8" required/></label>
-              <p>Use a permitted stream. Your browser connects directly and processes video on this device.</p>
+              <label>Metropolia · Salaryevo Park · Green Park · City Bay<input className="dest" name="url" type="url" placeholder="https://…/playlist.m3u8" required/></label>
+              <p>Use a permitted stream. Your browser processes video on this device. Approved links are remembered only in this browser tab until disconnected.</p>
               {error&&<p role="alert">This view has no matching parking layout.</p>}
               <button className="street-link">Connect</button> <button type="button" className="street-link" onClick={()=>{setConnect(false);setError(false)}}>Cancel</button>
             </form>:<button className="street-link" onClick={()=>setConnect(true)}>Connect a parking camera</button>)}
@@ -215,14 +225,14 @@ export function App() {
           <div className="layer-list">
             <LayerToggle label="Parking map" description={sg?'HDB facilities':demo ? 'Simulated spaces' : 'Parking locations'} enabled={layers.discovery} onChange={() => toggleLayer('discovery')}/>
             {(sg || demo) && <LayerToggle label="Parking availability" description={sg?'Reported counts · cars only':demo ? 'Simulated last-known states' : 'No verified observations'} enabled={layers.availability} onChange={() => toggleLayer('availability')}/>}
-            {!sg && <LayerToggle label={demo?"Observation coverage":"Public parking views"} description={demo?"Illustrative footprint":"Source pages · availability unknown"} enabled={layers.coverage} onChange={() => toggleLayer('coverage')}/>}
+            {!sg && <LayerToggle label={demo?"Observation coverage":"Public camera views"} description={demo?"Illustrative footprint":"Public viewing areas · availability unknown"} enabled={layers.coverage} onChange={() => toggleLayer('coverage')}/>}
           </div>
-          {!sg&&!demo&&layers.coverage&&<section className="coverage-card" aria-label="Public parking views">
-            <div className="coverage-heading">Public parking views</div>
+          {!sg&&!demo&&layers.coverage&&<section className="coverage-card" aria-label="Public camera views">
+            <div className="coverage-heading">Public camera views</div>
             {publicViews.map(view=><div className="public-view-row" key={view.id}>
               <button className="street-link" onClick={()=>map.current?.fly(view.area,14)}>{view.name}</button>
               <a href={view.page} target="_blank" rel="noopener noreferrer">Open view ↗</a>
-              <small>Availability unknown · preview checked {view.checked}</small>
+              <small>{view.scene==='panorama'?'Panorama · no parking data':'Availability unknown'} · checked {view.checked}</small>
             </div>)}
           </section>}
           {demo && <section className="coverage-card">
@@ -243,10 +253,10 @@ export function App() {
         </div>
       </aside>
 
-      <section className={connected?"map-area with-rows":"map-area"} aria-label="Parking map">
+      <section className={(!sg&&!demo)?"map-area with-rows":"map-area"} aria-label="Parking map">
         <MapView live={live} key={retry+mode} sg={sg} stations={stations} ref={map} mode={mode} layers={layers} selected={current??null} onSelect={choose} onVisible={setVisible} onViewport={setViewport} onState={setMapState}/>
         <div className="map-topline">
-          <div className="map-chip"><span className="dot unknown"/>{sg?'SINGAPORE · HDB':demo ? 'DEMO · SYNTHETIC DATA' : connected?'MOSCOW · CAMERAS':'AVAILABILITY UNKNOWN'}</div>
+          <div className="map-chip"><span className="dot unknown"/>{sg?'SINGAPORE · HDB':demo ? 'DEMO · SYNTHETIC DATA' : 'MOSCOW · CAMERA AREAS'}</div>
           <div className="map-location"><Icon kind="pin"/><span>{coordinatesText(viewport.center)}</span></div>
         </div>
         <div className="map-controls">
@@ -268,7 +278,7 @@ export function App() {
     {discovery!==null && <Moscow initial={discovery} close={()=>{setDiscovery(null);if(!connected)history.replaceState(null,"","#moscow")}}/>}
     {about && <div className="dialog-backdrop" onClick={() => setAbout(false)}><section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title" onClick={e => e.stopPropagation()}>
       <div className="detail-top"><span className="wordmark">parque.</span><button className="icon-button" aria-label="Close about" onClick={() => setAbout(false)}><Icon kind="close"/></button></div>
-      <h2 id="about-title">About parque</h2><p>Version 0.3.0 — map foundation. Parking map is independent of availability observations.</p>
+      <h2 id="about-title">About parque</h2><p>Version 0.6.6 — parking map. Parking map is independent of availability observations.</p>
       <p>Singapore · Housing &amp; Development Board via data.gov.sg · <a href="https://data.gov.sg/datasets/d_23f946fa557947f93a8043bbef41dd09/view">Carpark Information</a> · <a href="https://data.gov.sg/datasets/d_ca933a644e55d34fe21f28b8052fac63/view">Availability</a> · <a href="https://data.gov.sg/open-data-licence">Open Data Licence</a></p>
       <p>Location is requested only on demand and is not stored by parque. Map tiles are provided by OpenFreeMap; map requests go to that provider. Online connection required.</p>
       <p><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors / ODbL</a></p>

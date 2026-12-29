@@ -19,6 +19,7 @@ on:
       - '.github/workflows/camera-discovery.yml'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: camera-discovery
   cancel-in-progress: false
@@ -34,11 +35,22 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install requests beautifulsoup4 opencv-python-headless numpy playwright
       - run: python -m unittest discover -s tools -p 'test_*.py'
+      - name: Recover prior sanitized reports
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/parque-discovery/history
+          gh run list --workflow camera-discovery.yml --event schedule --status success --limit 20 --json databaseId --jq '.[].databaseId' |
+            while read -r run; do
+              gh run download "$run" --name discovery-summary --dir "/tmp/parque-discovery/history/$run" || true
+            done
+        continue-on-error: true
       - if: github.event_name != 'pull_request'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
-          python tools/background_discovery.py --roots 60 --pages 24 --workers 6 --manifest-check --out /tmp/parque-discovery/report.json --video-check
+          python tools/background_discovery.py --roots 60 --pages 24 --workers 6 --manifest-check --out /tmp/parque-discovery/report.json --video-check --history-dir /tmp/parque-discovery/history
       - if: github.event_name == 'pull_request'
         run: python tools/background_discovery.py --roots 8 --pages 4 --workers 4 --out /tmp/parque-discovery/report.json
       - uses: actions/upload-artifact@v4
