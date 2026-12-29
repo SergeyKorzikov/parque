@@ -16,10 +16,10 @@ def varint(n):
     return bytes(b)
 def intfield(tag,n):return varint(tag<<3)+varint(n)
 def field(tag,b):return varint(tag<<3|2)+varint(len(b))+b
-# One geographic parking POI at each of nine positions in each visible test tile.
+# Geographic parking POIs on a regular lattice in each visible test tile.
 features=b''
-for x in (1024,2048,3072):
-    for y in (1024,2048,3072):
+for x in range(256,4096,512):
+    for y in range(256,4096,512):
         features+=field(2,field(2,b'\x00\x00')+intfield(3,1)+field(4,varint(9)+varint(x*2)+varint(y*2)))
 tile=field(3,field(1,b'poi')+features+field(3,b'subclass')+field(4,field(1,b'parking'))+intfield(5,4096)+intfield(15,2))
 headers={'Access-Control-Allow-Origin':'*'}
@@ -37,7 +37,11 @@ def install(context,live=False):
         context.route('**/observations.json',lambda r:r.fulfill(json={'metropolia':{'time':int(time.time()*1000),'states':['occupied']+['unknown']*19}}))
 
 def check(page):
-    page.locator('.result-row').first.wait_for(timeout=30000)
+    try:page.locator('.result-row').first.wait_for(timeout=30000)
+    except Exception:
+        print('Parking map diagnostics:',page.locator('body').inner_text()[:1800],flush=True)
+        print('Map bounds:',page.locator('.map-area').bounding_box(),flush=True)
+        raise
     assert page.locator('.result-row').count()>0
     assert page.locator('[data-camera-profile],.public-view-marker,[data-fallback-profile],[data-fallback-view],.street-link').count()==0
     # Parking map UI must not link out to any source camera pages.
