@@ -111,6 +111,12 @@ test('public viewing pages never supply an occupancy observation',()=>{
     assert.equal(new URL(view.page).protocol,'https:')
     assert.ok(!view.page.includes('.m3u8'))
     assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(view.checked))
+    for(const extra of view.additionalViews??[]){
+      assert.notEqual(extra.page,view.page)
+      assert.equal(new URL(extra.page).protocol,'https:')
+      assert.ok(!extra.page.includes('.m3u8'))
+      assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(extra.checked))
+    }
   }
 })
 

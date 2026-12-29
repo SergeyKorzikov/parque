@@ -173,5 +173,12 @@ class BackgroundDiscoveryTest(unittest.TestCase):
         attempts={fp:4 for fp in old}
         result=probe_order(old|new,52,attempts)
         self.assertEqual(set(result[:2]),new)
-        self.assertEqual(len(result),24)
-        self.assertEqual(len(set(result)),24)
+        self.assertEqual(len(result),48)
+        self.assertEqual(len(set(result)),48)
+
+    def test_carsapa_and_webcamera24_public_scope(self):
+        from background_discovery import CARSAPA, WEBCAMERA24_MOSCOW
+        links,_=extract(CARSAPA, '<a href="/camera/moscow/115/">traffic</a><a href="/camera/kazan/115/">other city</a><a href="/camera/moscow/116/?token=secret">protected</a>')
+        self.assertEqual(links,{CARSAPA+'115/'})
+        links,_=extract(WEBCAMERA24_MOSCOW, '<a href="/ru/countries/russia/vao/">district</a><a href="/ru/camera/russia/sample/">Улица, Москва</a><a href="/ru/camera/russia/region/">Улица, Подольск</a><a href="/ru/camera/russia/shop/">Магазин на улице</a><a href="/ru/countries/russia/kazan/">other</a>')
+        self.assertEqual(links,{'https://webcamera24.com/ru/countries/russia/vao/','https://webcamera24.com/ru/camera/russia/sample/'})

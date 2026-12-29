@@ -43,6 +43,9 @@ DISTRICT_ROOTS = {
     'NAO': 'https://www.geocam.ru/in/nao/',
 }
 CAM_WORLD = 'https://cam-world.ru/geo/europe/russia/moskva'
+CARSAPA = 'https://carsapa.ru/camera/moscow/'
+WEBCAMERA24_MOSCOW = 'https://webcamera24.com/ru/countries/russia/moscow/'
+WEBCAMERA24_DISTRICTS = {'vao','zao','nao','sao','tcao','yuvao','yuzao','yuao'}
 VENDOR = 'https://videocam.online/'
 ADDITIONAL_ROOTS = [
     CAM_WORLD, 'https://gidcam.ru/city/moscow',
@@ -115,6 +118,16 @@ ADDITIONAL_ROOTS = [
     'https://www.geocam.ru/online/citybayemba/',
     'https://www.geocam.ru/online/citybay-1/',
     'https://www.geocam.ru/online/citybay11/',
+    # Public traffic and project catalogues reviewed on 29 Dec; no camera IDs guessed.
+    CARSAPA, WEBCAMERA24_MOSCOW,
+    'https://webcam-online.net/r/evropa/rossiya/moskva',
+    'https://eramoscow.ru/hod-stroitelstva/',
+    'https://hodstroitelstva.ru/spb/index.php/construction-photos/273-life-varshavskaya-webcams-online-broadcast-moscow-life',
+    'https://hodstroitelstva.ru/spb/index.php/construction-photos/296-afi-tower-co-living-webcams-online-the-official-web-camera-broadcast-afi-tower-moscow',
+    'https://www.hodstroitelstva.ru/spb/index.php/construction-photos/311-level-yuzhnoportovaya-webcams-online-the-official-web-camera-broadcast-moscow-yuzhny-port',
+    'https://www.hodstroitelstva.ru/spb/index.php/construction-photos/312-level-michurinskij-webcams-online-the-official-web-camera-broadcast-moscow-michurinskij',
+    'https://business.level.ru/projects/paveletskaya-city/',
+    'https://cdn.business.level.ru/projects/seligerskaya/',
 ]
 SOURCES = list(dict.fromkeys([*PAGES, INDEX, *ROOTS, HOD, ZEL,
                             *DISTRICT_ROOTS.values(), *ADDITIONAL_ROOTS]))
@@ -126,7 +139,7 @@ MAX_BYTES = 5_000_000
 MAX_PAGES = 40
 MAX_ROOTS = 60
 MAX_WORKERS = 6
-MAX_CANDIDATE_PROBES = 24
+MAX_CANDIDATE_PROBES = 48
 WORLD_PATH = '/cams/moscow-webcam-online/'
 PLAYER_HOSTS = {'videocam.online', 'open.ivideon.com', 'video.enforta.ru', 'rtsp.me', 'monitoring.timetechnology.ru', 'cameras.inetcom.ru', 'rtsp.ru'}
 HOD_HOSTS = {'www.hodstroitelstva.ru', 'hodstroitelstva.ru'}
@@ -177,6 +190,16 @@ def extract_all(url, html):
             if card is not None and card.get_text(' ',strip=True).startswith('Москва '):
                 links.add(u)
         target=urlsplit(u)
+        if host == 'carsapa.ru' and target.hostname == host and not target.query and re.fullmatch(r'/camera/moscow/\d+/',target.path):
+            # Published detail links only. Legacy Flash pages are not video evidence.
+            links.add(u)
+        if host == 'webcamera24.com' and target.hostname == host and not target.query:
+            title = a.get_text(' ',strip=True).lower()
+            district = re.fullmatch(r'/ru/countries/russia/([a-z]+?)/',target.path)
+            if district and district[1] in WEBCAMERA24_DISTRICTS:
+                links.add(u)
+            elif re.fullmatch(r'/ru/camera/russia/[^/]+/',target.path) and any(term in title for term in ('улиц','проспект','шоссе','площад','бульвар','проезд','комплекс','перекрест','набереж','панорам')) and not any(term in title for term in ('подольск','котельник','область','додо','студи','ресторан','магазин','салон','мечеть','церков','собор','кафе')):
+                links.add(u)
         if host == 'podmoscowe.ru' and target.hostname == host and not target.query:
             title = a.get_text(' ', strip=True).lower()
             if target.path == '/veb-kamery/moskva/' or re.fullmatch(r'/veb-kamery/moskva/page/\d+/',target.path):
@@ -597,7 +620,13 @@ def main():
     # on addresses already independently confirmed in earlier audits.
     ledger=json.loads(LEDGER_FILE.read_text())
     verified={r['fingerprint'] for r in ledger['verified_live_streams']}
-    audit_transient(summary,urls,client,reviewed,args.video_check,args.manifest_check,hour,verified,historical_attempts(args.history_dir))
+    attempts=historical_attempts(args.history_dir)
+    # Preserve the manually audited attempts even after Actions artifacts expire.
+    for row in ledger.get('latest_public_catalog_audit',{}).get('transport_probes',[]):
+        fp=row.get('fingerprint','')
+        if re.fullmatch(r'[a-f0-9]{64}',fp) and row.get('status'):
+            attempts[fp]+=1
+    audit_transient(summary,urls,client,reviewed,args.video_check,args.manifest_check,hour,verified,attempts)
     report={'schema':4,'checked_at':now.isoformat(),'roots_checked':len(reports),
             'unique_listing_pages_checked':len(client.listing_cache),'robots_status':client.robots_status,**summary}
     args.out.parent.mkdir(parents=True, exist_ok=True)

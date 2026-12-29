@@ -31,13 +31,15 @@ with sync_playwright() as pw:
                 print(page.locator('.map-canvas').evaluate("""map=>({bounds:map.getBoundingClientRect().toJSON(),markers:[...map.querySelectorAll('[data-camera-profile]')].map(n=>({profile:n.dataset.cameraProfile,bounds:n.getBoundingClientRect().toJSON()}))})"""),flush=True)
                 raise
             assert page.locator('[data-camera-profile]').count()==4
-            assert page.locator('.public-view-marker').count()==7
+            assert page.locator('.public-view-marker').count()==8
+            assert page.get_by_text('Metropolia · second view ↗',exact=False).count()==1
+            assert page.get_by_text('JOIS · second view ↗',exact=False).count()==1
             assert page.locator('[data-camera-profile][aria-label$="Availability unknown"]').count()==4
             assert page.locator('.row-dots .occupied, .row-dots .free').count()==0
             page.reload(wait_until='domcontentloaded')
             page.wait_for_selector('[data-camera-profile]')
             assert page.locator('[data-camera-profile]').count()==4
-            print(f'Clean root, {viewport["width"]}x{viewport["height"]}: 4 camera profile markers, 7 public viewing markers, no fabricated observations.')
+            print(f'Clean root, {viewport["width"]}x{viewport["height"]}: 4 camera profile markers, 8 public viewing markers, no fabricated observations.')
             context.close()
         context=browser.new_context(viewport={'width':390,'height':844},service_workers='block')
         context.add_init_script("""const original=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){if(String(kind).startsWith('webgl'))return null;return original.call(this,kind,...args)}""")
@@ -45,8 +47,8 @@ with sync_playwright() as pw:
         page.goto(args.url,wait_until='domcontentloaded')
         page.get_by_role('region',name='Moscow camera area overview').wait_for()
         assert page.locator('[data-fallback-profile]').count()==4
-        assert page.locator('[data-fallback-view]').count()==7
+        assert page.locator('[data-fallback-view]').count()==8
         assert page.locator('.fallback-plot').is_visible()
-        print('No WebGL: independent geographic overview displays all eleven camera area markers.')
+        print('No WebGL: independent geographic overview displays all twelve camera area markers.')
         context.close()
     finally:browser.close()
