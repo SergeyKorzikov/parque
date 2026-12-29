@@ -49,3 +49,5 @@ Public discovery now records typed media declarations separately from player ref
 
 ### Moscow default camera-area map (0.6.6)
 Registry geometry is independent of per-browser stream connection. The bare root fits all reviewed area markers; no feed permission or URL is implied by a grey marker. The sidebar distinguishes connected sessions from reviewed areas and links to public source pages. Session storage remembers only fingerprint-matched user-provided public feed links within the tab; Disconnect clears them. No shared/public stream, credentials, or observation storage. The browser regression exercises the actual built page at bare root, desktop and mobile, with a deterministic neutral map style.
+
+0.6.7: a direct live-browser check of 0.6.6 confirmed the camera list but WebGL map was unavailable in that browser. A zero-network, coordinate-based schematic camera overview now appears immediately while loading and remains on map failure. It contains the same eleven area locations, linked to public source pages, and explicitly does not depict streets or individual spaces. A separate disabled-WebGL browser regression ensures the state is not blank.
