@@ -86,7 +86,7 @@ def collect_camera_tabs(page,root,limit=5):
         try:
             control.click(timeout=1200);clicks+=1
             page.wait_for_timeout(900)
-            if not PublicCatalog.same_canonical_host(root,page.url) and page.url!='about:blank':break
+            if page.url!='about:blank' and not PublicCatalog.same_canonical_host(root,page.url):break
             more,refs=dom_references(page,root);links|=more;media.update(refs)
         except Exception:continue
     return links,media,clicks
