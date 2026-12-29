@@ -13,7 +13,7 @@ from collections import Counter
 from bs4 import BeautifulSoup
 from background_discovery import PublicCatalog, extract_all, safe_listing, key
 from public_players import clean
-import json,argparse
+import json,argparse,re
 from playwright.sync_api import sync_playwright,TimeoutError as PlaywrightTimeout
 
 ROOTS=[
@@ -29,6 +29,20 @@ ROOTS=[
  'https://overlookcams.com/cam/moscow/',
  'https://www.spotcameras.com/en/cams/Europe/Russia/5222-Moscow-iVideon-Russia',
  'https://podmoscowe.ru/veb-kamery-moskvy-na-karte/',
+ 'https://kvartal-maryino.ru/',
+ 'https://domdau.moscow/construction',
+ 'https://very-botsad.ru/',
+ 'https://varshavskaya.life/construction/korpus-photo',
+ 'https://gk-osnova.ru/gorbunova/hod-stroitelstva',
+ 'https://gk-osnova.ru/nametkin-tower/hod-stroitelstva',
+ 'https://gk-osnova.ru/mirapolis/hod-stroitelstva',
+ 'https://sevensuns.ru/projects/station-l/',
+ 'https://sevensuns.ru/projects/skazochniyles/',
+ 'https://station-l.ru/progress/',
+ 'https://sbercity.ru/progress',
+ 'https://kurkino15.ru/construction',
+ 'https://u2.moscow/progress',
+ 'https://kvartalkotelniki.ru/kantemirovsky/',
 ]
 
 def route_allowed(root,url,method,kind,main_navigation,scripts):
@@ -40,6 +54,42 @@ def route_allowed(root,url,method,kind,main_navigation,scripts):
     if path.endswith(('.m3u8','.mpd','.mjpg','.mjpeg','.jpg','.jpeg','.png','.webp','.ts','.m4s','.mp4','.webm','.aac','.key','.zip')):return False
     if any(word in path.split('/') for word in ('login','logout','auth','admin','account','register','profile','payment','license','token')):return False
     return PublicCatalog.same_canonical_host(root,url) or kind=='script' and url in scripts
+
+# Only visible controls with a precise public camera-selection label. Never
+# follow arbitrary links, submit forms or play/download media.
+CAMERA_CONTROL = re.compile(r'^(?:онлайн[ -]?(?:трансляция|камеры?)|live[ -]?камеры|камера\s*\d{1,2}|онлайн[ -]?камера\s*\d{1,2})$',re.I)
+
+def camera_control_label(value):
+    return bool(CAMERA_CONTROL.fullmatch(' '.join(value.split())))
+
+def dom_references(page,root):
+    html=page.evaluate("""() => Array.from(document.querySelectorAll('a[href], iframe, video, source, embed, object, img[data-snapshot-url], [data-player], [data-iframe], [data-video], [data-hls], [data-stream], [data-url]')).slice(0,3500).map(e=>e.outerHTML.slice(0,3000)).join('\\n')""")
+    return extract_all(root,html)
+
+def collect_camera_tabs(page,root,limit=5):
+    links,media=dom_references(page,root)
+    visited=set();clicks=0
+    # Re-query after each click because lazy controls may only appear in the
+    # public DOM once the camera tab is opened. Submit and link controls ignored.
+    while len(visited)<limit:
+        controls=page.locator('button[type=button], button[role=tab], [role=tab]:not(a):not(input)')
+        chosen=None
+        for i in range(min(controls.count(),80)):
+            control=controls.nth(i)
+            try:
+                label=' '.join(control.inner_text(timeout=500).split())
+                if label.casefold() not in visited and camera_control_label(label) and control.is_visible() and control.is_enabled():
+                    chosen=(control,label.casefold());break
+            except Exception:continue
+        if chosen is None:break
+        control,label=chosen;visited.add(label)
+        try:
+            control.click(timeout=1200);clicks+=1
+            page.wait_for_timeout(900)
+            if not PublicCatalog.same_canonical_host(root,page.url) and page.url!='about:blank':break
+            more,refs=dom_references(page,root);links|=more;media.update(refs)
+        except Exception:continue
+    return links,media,clicks
 
 def render(browser,client,root,html,timeout_ms=15000):
     scripts={u for tag in BeautifulSoup(html,'html.parser').select('script[src]')
@@ -66,11 +116,9 @@ def render(browser,client,root,html,timeout_ms=15000):
         try:page.goto(root,wait_until='domcontentloaded',timeout=timeout_ms)
         except PlaywrightTimeout:pass
         page.wait_for_timeout(2200)
-        # Only the ordinary rendered public DOM. The query excludes invisible
-        # analytics objects, blobs, and network response bodies.
-        html2=page.evaluate("""() => Array.from(document.querySelectorAll('a[href], iframe, video, source, embed, object, img[data-snapshot-url], [data-player], [data-iframe], [data-video], [data-hls], [data-stream], [data-url]')).slice(0,3500).map(e=>e.outerHTML.slice(0,3000)).join('\\n')""")
-        links,media=extract_all(root,html2)
-        return {'root':root,'status':'rendered','requests':dict(requests),'link_count':len(links),
+        # Check the initial public DOM and at most five visible camera tabs.
+        links,media,tab_clicks=collect_camera_tabs(page,root)
+        return {'root':root,'status':'rendered','requests':dict(requests),'link_count':len(links),'camera_tab_clicks':tab_clicks,
                 'candidates':[{'fingerprint':key(u),'provider':urlsplit(u).hostname,
                           'kind':ref.kind,'adapter':ref.adapter,'public_listing':safe_listing(root,root)}
                          for u,ref in sorted(media.items())]}
@@ -85,10 +133,9 @@ def fixture_check(browser):
     context.route('**/*',lambda route:route.abort())
     try:
         page=context.new_page()
-        page.set_content("""<div id="mount"></div><script>document.getElementById("mount").innerHTML='<iframe data-src="https://rtsp.me/embed/fixture"></iframe>'</script>""")
-        html=page.locator('#mount').inner_html()
-        _,media=extract_all('https://example.org/',html)
-        if not any(ref.adapter=='rtsp-me' for ref in media.values()):raise RuntimeError('Rendered player fixture failed')
+        page.set_content('''<div id="mount"><iframe data-src="https://rtsp.me/embed/fixture"></iframe></div><button type="button" onclick="document.getElementById('mount').innerHTML='<iframe data-src=https://rtsp.me/embed/second-fixture></iframe>'">Камера 2</button><button type="button" onclick="document.getElementById('mount').innerHTML='<iframe data-src=https://rtsp.me/embed/never></iframe>'">Заказать звонок</button>''')
+        _,media,clicks=collect_camera_tabs(page,'https://example.org/')
+        if clicks!=1 or len(media)!=2 or not all(ref.adapter=='rtsp-me' for ref in media.values()):raise RuntimeError('Rendered public camera tab fixture failed')
     finally:context.close()
 
 def main():

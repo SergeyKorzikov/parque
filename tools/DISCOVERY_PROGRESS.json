@@ -3301,5 +3301,19 @@
       "redirect-unreviewed": 1
     },
     "player_page_new_direct_media": 0
+  },
+  "latest_owner_audit": {
+    "checked_date": "2026-12-29",
+    "listing_count": 16,
+    "statuses": {
+      "200": 13,
+      "request-error": 1,
+      "robots-or-unavailable": 2
+    },
+    "outside_moscow_excluded": 2,
+    "new_verified": 0,
+    "new_moscow_roots": 14,
+    "inventory": "tools/discovery_reviews/2026-12-29-owner-listings.json",
+    "next_check": "Bounded public DOM camera-selection tabs for developer listings, no media playback or extraction of private player IDs."
   }
 }

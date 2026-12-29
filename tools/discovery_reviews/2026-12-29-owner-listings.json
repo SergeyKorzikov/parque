@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "checked_date": "2026-12-29",
+  "listings": [
+    {
+      "page": "https://very-botsad.ru/",
+      "status": "200",
+      "media": [],
+      "title": "ЖК ВЭРИ на Ботаническом саду в Москве — продажа квартир в новостройке от застройщика ГК ОСНОВА",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://varshavskaya.life/construction/korpus-photo",
+      "status": "200",
+      "media": [],
+      "title": "LIFE ВАРШАВСКАЯ – Фото по корпусам",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://gk-osnova.ru/gorbunova/hod-stroitelstva",
+      "status": "200",
+      "media": [],
+      "title": "Ход строительства ЖК УНО.Горбунова | УНО.Горбунова - дом в западном округе Москвы",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://domdau.moscow/construction",
+      "status": "200",
+      "media": [],
+      "title": "Дом Дау – Ход строительства",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://kvartal-maryino.ru/",
+      "status": "200",
+      "media": [],
+      "title": "Квартал Марьино — информация о проекте и сроках передачи квартир для дольщиков",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://e-volucia.ru/progress/",
+      "status": "200",
+      "media": [],
+      "title": "Ход строительства / е.квартал «е.волюция»",
+      "location_review": "excluded: St Petersburg"
+    },
+    {
+      "page": "https://pribrezhny-dom.ru/hod-stroitelstva/",
+      "status": "200",
+      "media": [],
+      "title": "Ход строительства",
+      "location_review": "excluded: Vladivostok"
+    },
+    {
+      "page": "https://sbercity.ru/progress",
+      "status": "200",
+      "media": [],
+      "title": "Ход строительства СберСити — фото и информация о кварталах и ходе работ",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://kurkino15.ru/construction",
+      "status": "request-error",
+      "media": [],
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://gk-osnova.ru/nametkin-tower/hod-stroitelstva",
+      "status": "200",
+      "media": [],
+      "title": "Ход строительства | НАМЕТКИН ТАУЭР на Намёткина 10. Официальный сайт Намёткин Тауэр от ГК «Основа»",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://sevensuns.ru/projects/station-l/",
+      "status": "200",
+      "media": [],
+      "title": "ЖК Светлый мир СТАНЦИЯ Л купить квартиру комфорт-класса в Москве от застройщика",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://station-l.ru/progress/",
+      "status": "200",
+      "media": [],
+      "title": "Ход строительства / Жилой комплекс «Светлый мир «СТАНЦИЯ «Л»…»",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://gk-osnova.ru/mirapolis/hod-stroitelstva",
+      "status": "200",
+      "media": [],
+      "title": "Ход строительства | «Мираполис» — Официальный сайт застройщика",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://sevensuns.ru/projects/skazochniyles/",
+      "status": "200",
+      "media": [],
+      "title": "Купить квартиру в ЖК Сказочный Лес в Москве от застройщика",
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://kvartalkotelniki.ru/kantemirovsky/",
+      "status": "robots-or-unavailable",
+      "media": [],
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    },
+    {
+      "page": "https://u2.moscow/progress",
+      "status": "robots-or-unavailable",
+      "media": [],
+      "location_review": "Moscow project lead; actual camera view and permissions not independently verified"
+    }
+  ],
+  "note": "Static public listing check, no confirmed new live streams. Two non-Moscow projects excluded."
+}

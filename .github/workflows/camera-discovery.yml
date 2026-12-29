@@ -10,6 +10,7 @@ on:
       - 'tools/public_players.py'
       - 'tools/catalog.py'
       - 'tools/render_public.py'
+      - 'tools/test_render_public.py'
       - 'tools/review_layout.py'
       - 'tools/test_public_players.py'
       - 'tools/test_review_layout.py'
