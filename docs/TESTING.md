@@ -21,3 +21,6 @@ Manual acceptance after deployment:
 - Confirm map credits remain legible. Check browser console for errors.
 
 Physical iOS/Android PWA installation and real-device geolocation have not yet been verified. No occupancy validation or CV accuracy testing is claimed.
+
+### 0.6.9 regression
+Clean root desktop/mobile and disabled-WebGL tests exercise the built app against a deterministic vector POI fixture (never distributed as live data). Assert clickable mapped parking, absence of all camera/source-link UI and all-unknown observation markers, and automatic display of a fresh aggregate without user interaction. Unit tests reject stale, invalid and undetermined readings and unregistered free positions. The collector test verifies sanitized output and expiry. A separate live map tile check decoded 120 real mapped parking POIs in one central Moscow z14 tile; not a capacity count.

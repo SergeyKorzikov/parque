@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import {profiles,type Profile} from './views'
 import {useRow,identify,type Live} from './useRow'
 import {fresh} from './row'
+import {validReading} from './cameraHome'
 
 type Sink=(row:Live)=>void
 export function Camera({source,profile,send}:{source:string;profile:Profile;send:Sink}){
@@ -33,18 +34,19 @@ export function useCollector(enabled:boolean){
     async function poll(){
       const next:Record<string,Live>={}
       try{
-        const response=await fetch('./observations.json',{cache:'no-store',signal:AbortSignal.timeout(4000)})
+        const endpoint=import.meta.env.VITE_MOSCOW_OBSERVATIONS_URL?.trim()||'./observations.json'
+        const response=await fetch(endpoint,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(4000)})
         if(!response.ok)throw Error()
-        const rows=await response.json()
+        const rows:unknown=await response.json()
+        if(typeof rows!=='object'||rows===null||Array.isArray(rows))throw Error('Invalid observation response')
         for(const profile of profiles){
           if(!Object.hasOwn(rows,profile.id))continue
-          const r=rows[profile.id]
-          const valid=r&&fresh(r.time,Date.now())&&Array.isArray(r.states)&&r.states.length===profile.boxes.length&&
-            r.states.every((s:unknown,i:number)=>s==='occupied'||s==='unknown'||(s==='free'&&profile.slots?.[i]?.designated))
-          next[profile.id]={profile,reading:valid?r:null,status:'Awaiting recent data'}
+          const r=(rows as Record<string,unknown>)[profile.id]
+          const reading=validReading(profile,r)
+          next[profile.id]={profile,reading,status:reading?'Updated':'Awaiting recent data'}
         }
       }catch{ /* A failed request must clear old results. */ }
-      if(!stopped){set(next);timer=window.setTimeout(poll,5000)}
+      if(!stopped){set(next);timer=window.setTimeout(poll,15000)}
     }
     void poll()
     const expiry=setInterval(()=>set(old=>{

@@ -1,6 +1,6 @@
 {
   "name": "@parque/web",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,13 +14,17 @@
     "test": "node --experimental-strip-types --test src/domain.test.ts"
   },
   "dependencies": {
+    "@mapbox/vector-tile": "3.0.0",
     "hls.js": "^1.7.5",
+    "leaflet": "1.9.4",
     "maplibre-gl": "6.23.1",
+    "pbf": "5.2.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
+    "@types/leaflet": "1.9.21",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

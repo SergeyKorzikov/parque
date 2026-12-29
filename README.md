@@ -46,3 +46,9 @@ This prototype uses no paid API, backend, secrets, account or billing. Only the 
 - [Test and manual acceptance checklist](docs/TESTING.md)
 
 Basemap attribution: OpenFreeMap · © OpenMapTiles · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Data remains with the provider; no OSM tiles are bundled or bulk downloaded.
+
+## v0.6.9 — Parking-first home
+
+The Moscow landing page displays real mapped parking facilities at street scale, even on devices without WebGL (Leaflet street map). No camera viewing links, unconnected profiles, or all-unknown camera markers appear in the application. Parking discovery remains useful independently of live availability. Singapore's reported HDB availability remains separate.
+
+Moscow polls the same-origin `observations.json` every 15 seconds. An authorized persistent collector may expose only the sanitized aggregate JSON at an HTTPS endpoint configured via the repository variable `PARQUE_MOSCOW_OBSERVATIONS_URL` before the Pages build. The endpoint must allow requests from the Pages origin and contain no credentials, streams, or raw images. Readings older than 90 seconds are removed. By default the published static file is empty: GitHub Pages cannot run the collector; no public live source is currently configured. Existing approved private browser sessions can still process matching feeds without any camera-link UI.

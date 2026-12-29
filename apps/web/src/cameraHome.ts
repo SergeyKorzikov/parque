@@ -1,26 +1,31 @@
 import {profiles} from './views.ts'
 import {fresh} from './row.ts'
-import {publicViews} from './publicViews.ts'
-import type {Live} from './useRow'
-import type {Coordinates} from './domain'
+import type {Live, Reading} from './useRow'
 
-/** Profile geometry is independent of video permission and availability. */
-export function cameraRows(enabled:boolean,sources:Record<string,string>,results:Record<string,Live>,local:boolean,remote:Record<string,Live>,bounds?:[number,number,number,number]):Live[]{
+/** A source registry is implementation detail, not a map of parking facilities. */
+export function validReading(profile:typeof profiles[number], value:unknown, now=Date.now()):Reading|null{
+  if(typeof value!=='object'||value===null)return null
+  const r=value as Partial<Reading>
+  if(typeof r.time!=='number'||!fresh(r.time,now)||!Array.isArray(r.states)||r.states.length!==profile.boxes.length)return null
+  if(!r.states.every((s,i)=>s==='occupied'||s==='unknown'||(s==='free'&&profile.slots?.[i]?.designated)))return null
+  return {time:r.time,states:[...r.states]}
+}
+export function cameraRows(enabled:boolean,sources:Record<string,string>,results:Record<string,Live>,local:boolean,remote:Record<string,Live>):Live[]{
   if(!enabled)return []
   return profiles.map(profile=>{
-    if(local)return remote[profile.id]??{profile,reading:null,status:'Awaiting local camera data'}
-    if(!sources[profile.id])return {profile,reading:null,status:'Connect a permitted feed'}
-    const [x,y]=profile.area
-    if(bounds&&(x<bounds[0]||y<bounds[1]||x>bounds[2]||y>bounds[3]))return {profile,reading:null,status:'Outside map view'}
-    const result=results[profile.id]
-    return result?.reading&&!fresh(result.reading.time,Date.now())?{profile,reading:null,status:'Awaiting current frame'}:result??{profile,reading:null,status:'Checking camera…'}
+    const localReading=local?null:validReading(profile,results[profile.id]?.reading)
+    const serverReading=validReading(profile,remote[profile.id]?.reading)
+    const reading=localReading&&serverReading?(localReading.time>=serverReading.time?localReading:serverReading):localReading??serverReading
+    return {profile,reading,status:reading?'Updated':sources[profile.id]?'Awaiting current observation':'No live observation'}
   })
 }
-export const overviewPoints:Coordinates[]=[...profiles.map(p=>p.area),...publicViews.filter(p=>!p.relatedProfile).map(p=>p.area)]
-export const overviewBounds:[Coordinates,Coordinates]=[
-  [Math.min(...overviewPoints.map(p=>p[0])),Math.min(...overviewPoints.map(p=>p[1]))],
-  [Math.max(...overviewPoints.map(p=>p[0])),Math.max(...overviewPoints.map(p=>p[1]))]
-]
+/** An all-unknown or expired result must never produce a map marker. */
+export function observedRows(rows:Live[],now=Date.now()):Live[]{
+  return rows.flatMap(r=>{
+    const reading=validReading(r.profile,r.reading,now)
+    return reading&&reading.states.some(s=>s!=='unknown')?[{...r,reading}]:[]
+  })
+}
 export const sourceStorageKey='parque-permitted-camera-session-v1'
 /** Only locally entered, fingerprint-matched feed URLs may be remembered. */
 export function savedSourceValues(value:string|null):string[]{
