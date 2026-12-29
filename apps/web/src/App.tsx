@@ -2,6 +2,7 @@ import {type Live,identify} from './useRow'
 import {Camera,useCollector} from './registry'
 import {profiles} from './views'
 import {cameraRows,sourceStorageKey,savedSourceValues} from './cameraHome'
+import {CameraFallback} from './CameraFallback'
 import {publicViews} from './publicViews'
 import {Moscow} from './Moscow'
 import {useHdb} from './useHdb'
@@ -169,6 +170,7 @@ export function App() {
   const count = visible.filter(p => p.mode === mode).length
   const listed = visible.filter(p => p.mode === mode)
   const sourceAvailable = mapState === 'ready' || mapState === 'degraded'
+  const fallback=!demo&&!sg&&!sourceAvailable
 
   return <main className="app-shell">
     {active.map(({profile})=>
@@ -191,7 +193,7 @@ export function App() {
           <p className="mode-copy"> {sg ? 'HDB car parks · '+message+'. Checks every minute while visible. Grey means no recent count.' : demo ? 'Synthetic observations in an illustrative area. Nothing here reflects actual availability.' : connected ? 'Camera estimates by area. Red indicates a likely vehicle; grey means unknown.' : 'Camera areas are shown by default. Connect a permitted feed for current estimates. Grey means unknown.'}</p>
           {!sg&&!demo&&<div className="street">
             <h2 className="camera-heading">{profiles.length} parking camera areas</h2>
-            <p>{connectedCount} connected · <button type="button" className="street-link" onClick={()=>map.current?.reset()}>Show all on map</button></p>
+            <p>{connectedCount} connected {!fallback&&<>· <button type="button" className="street-link" onClick={()=>map.current?.reset()}>Show all on map</button></>}</p>
             {live.map(({profile,reading,status})=><section key={profile.id} aria-label={profile.name}>
               <button className="street-link" onClick={()=>map.current?.fly(profile.area,14)}>{profile.name} ↗</button> <a className="camera-source-link" href={profile.page} target="_blank" rel="noreferrer">Public page ↗</a>
               <div aria-live="polite">{reading?
@@ -255,30 +257,32 @@ export function App() {
 
       <section className={(!sg&&!demo)?"map-area with-rows":"map-area"} aria-label="Parking map">
         <MapView live={live} key={retry+mode} sg={sg} stations={stations} ref={map} mode={mode} layers={layers} selected={current??null} onSelect={choose} onVisible={setVisible} onViewport={setViewport} onState={setMapState}/>
-        <div className="map-topline">
+        {fallback&&<CameraFallback live={live} showPublic={layers.coverage} loading={mapState==='loading'}/>}
+        {!fallback&&<div className="map-topline">
           <div className="map-chip"><span className="dot unknown"/>{sg?'SINGAPORE · HDB':demo ? 'DEMO · SYNTHETIC DATA' : 'MOSCOW · CAMERA AREAS'}</div>
           <div className="map-location"><Icon kind="pin"/><span>{coordinatesText(viewport.center)}</span></div>
-        </div>
-        <div className="map-controls">
+        </div>}
+        {!fallback&&<div className="map-controls">
           <button aria-label="Use my location" title="Use my location" onClick={locate} disabled={locating}><Icon kind="target"/></button>
           <div className="zoom-group"><button title="Zoom in" aria-label="Zoom in" onClick={() => map.current?.zoom(1)}><Icon kind="plus"/></button><button title="Zoom out" aria-label="Zoom out" onClick={() => map.current?.zoom(-1)}><Icon kind="minus"/></button></div>
           <button title={demo ? 'Return to demo area' : 'Reset map view'} aria-label={demo ? 'Return to demo area' : 'Reset map view'} onClick={() => map.current?.reset()}><Icon kind="reset"/></button>
-        </div>
+        </div>}
         {geoMessage && <div className="geo-message" role="status">{geoMessage}<button aria-label="Dismiss location message" onClick={() => setGeoMessage('')}><Icon kind="close"/></button></div>}
-        {mapState === 'loading' && <div className="map-notice" role="status"><span className="spinner"/> Loading the map…</div>}
-        {mapState === 'unavailable' && <div className="map-notice error"><div><strong>Map not available</strong><p>Check your connection and try again.</p></div><button onClick={() => { setMapState('loading'); setVisible([]); setSelected(null); setRetry(r => r+1) }}>Retry</button></div>}
+        {mapState === 'loading' && !fallback && <div className="map-notice" role="status"><span className="spinner"/> Loading the map…</div>}
+        {mapState === 'unavailable' && fallback && <button className="fallback-retry" onClick={()=>{setMapState('loading');setRetry(r=>r+1)}}>Retry street map</button>}
+        {mapState === 'unavailable' && !fallback && <div className="map-notice error"><div><strong>Map not available</strong><p>Check your connection and try again.</p></div><button onClick={() => { setMapState('loading'); setVisible([]); setSelected(null); setRetry(r => r+1) }}>Retry</button></div>}
         {mapState === 'degraded' && <div className="map-warning" role="status">Some map content could not load. <button onClick={() => { setMapState('loading'); setVisible([]); setSelected(null); setRetry(r => r+1) }}>Retry</button></div>}
-        <div className="legend">
+        {!fallback&&<div className="legend">
           <p className="legend-title">{sg?'HDB · reported car spaces':demo ? 'Simulated last-known state' : 'Parking map legend'}</p>
            {sg ? <div className="legend-items">{layers.availability&&<><span><i className="dot free"/>Spaces</span><span><i className="dot occupied"/>Full</span></>}<span><i className="dot unknown"/>Unknown</span></div>:demo ? <div className="legend-items"><span><i className="dot free"/>Was free</span><span><i className="dot occupied"/>Was occupied</span><span><i className="dot unknown"/>Unknown</span><span><i className="outline-dot"/>Demo coverage</span></div> : <div className="legend-items"><span><i className="mini-p">P</i>Mapped parking</span><span><i className="dot unknown"/>No availability data</span></div>}
           {demo && <button className="demo-return" onClick={() => map.current?.reset()}>Return to sample area <Icon kind="arrow"/></button>}
-        </div>
+        </div>}
       </section>
     </section>
     {discovery!==null && <Moscow initial={discovery} close={()=>{setDiscovery(null);if(!connected)history.replaceState(null,"","#moscow")}}/>}
     {about && <div className="dialog-backdrop" onClick={() => setAbout(false)}><section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title" onClick={e => e.stopPropagation()}>
       <div className="detail-top"><span className="wordmark">parque.</span><button className="icon-button" aria-label="Close about" onClick={() => setAbout(false)}><Icon kind="close"/></button></div>
-      <h2 id="about-title">About parque</h2><p>Version 0.6.6 — parking map. Parking map is independent of availability observations.</p>
+      <h2 id="about-title">About parque</h2><p>Version 0.6.7 — parking map. Parking map is independent of availability observations.</p>
       <p>Singapore · Housing &amp; Development Board via data.gov.sg · <a href="https://data.gov.sg/datasets/d_23f946fa557947f93a8043bbef41dd09/view">Carpark Information</a> · <a href="https://data.gov.sg/datasets/d_ca933a644e55d34fe21f28b8052fac63/view">Availability</a> · <a href="https://data.gov.sg/open-data-licence">Open Data Licence</a></p>
       <p>Location is requested only on demand and is not stored by parque. Map tiles are provided by OpenFreeMap; map requests go to that provider. Online connection required.</p>
       <p><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors / ODbL</a></p>

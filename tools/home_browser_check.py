@@ -39,4 +39,14 @@ with sync_playwright() as pw:
             assert page.locator('[data-camera-profile]').count()==4
             print(f'Clean root, {viewport["width"]}x{viewport["height"]}: 4 camera profile markers, 7 public viewing markers, no fabricated observations.')
             context.close()
+        context=browser.new_context(viewport={'width':390,'height':844},service_workers='block')
+        context.add_init_script("""const original=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){if(String(kind).startsWith('webgl'))return null;return original.call(this,kind,...args)}""")
+        page=context.new_page()
+        page.goto(args.url,wait_until='domcontentloaded')
+        page.get_by_role('region',name='Moscow camera area overview').wait_for()
+        assert page.locator('[data-fallback-profile]').count()==4
+        assert page.locator('[data-fallback-view]').count()==7
+        assert page.locator('.fallback-plot').is_visible()
+        print('No WebGL: independent geographic overview displays all eleven camera area markers.')
+        context.close()
     finally:browser.close()
