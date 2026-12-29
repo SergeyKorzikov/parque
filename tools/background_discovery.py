@@ -128,6 +128,21 @@ ADDITIONAL_ROOTS = [
     'https://www.hodstroitelstva.ru/spb/index.php/construction-photos/312-level-michurinskij-webcams-online-the-official-web-camera-broadcast-moscow-michurinskij',
     'https://business.level.ru/projects/paveletskaya-city/',
     'https://cdn.business.level.ru/projects/seligerskaya/',
+    # Project owner public broadcast listings, audited separately after 0.6.8.
+    'https://kvartal-maryino.ru/',
+    'https://kurkino15.ru/construction',
+    'https://domdau.moscow/construction',
+    'https://very-botsad.ru/',
+    'https://varshavskaya.life/construction/korpus-photo',
+    'https://gk-osnova.ru/gorbunova/hod-stroitelstva',
+    'https://gk-osnova.ru/nametkin-tower/hod-stroitelstva',
+    'https://gk-osnova.ru/mirapolis/hod-stroitelstva',
+    'https://sbercity.ru/progress',
+    'https://sevensuns.ru/projects/station-l/',
+    'https://sevensuns.ru/projects/skazochniyles/',
+    'https://station-l.ru/progress/',
+    'https://u2.moscow/progress',
+    'https://kvartalkotelniki.ru/kantemirovsky/',
 ]
 SOURCES = list(dict.fromkeys([*PAGES, INDEX, *ROOTS, HOD, ZEL,
                             *DISTRICT_ROOTS.values(), *ADDITIONAL_ROOTS]))
