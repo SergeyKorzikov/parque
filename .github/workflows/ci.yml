@@ -31,6 +31,8 @@ jobs:
             python -m playwright install --with-deps chromium --only-shell
             chromium_args=()
           fi
-          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/parque-preview.log 2>&1 &
+          mkdir -p /tmp/parque-smoke
+          ln -s "$PWD/dist" /tmp/parque-smoke/parque
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/parque-smoke > /tmp/parque-preview.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/parque/ >/dev/null && break; sleep 1; done
           python ../../tools/home_browser_check.py "${chromium_args[@]}"

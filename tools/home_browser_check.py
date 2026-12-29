@@ -13,8 +13,10 @@ with sync_playwright() as pw:
             context=browser.new_context(viewport=viewport,service_workers='block')
             # The map backend is not under test: deterministic background with no
             # synthetic parking/availability, real MapLibre markers and fitting.
-            context.route('https://tiles.openfreemap.org/styles/dark',lambda r:r.fulfill(json={'version':8,'sources':{},'layers':[{'id':'background','type':'background','paint':{'background-color':'#222'}}]},headers={'Access-Control-Allow-Origin':'*'}))
+            context.route('https://tiles.openfreemap.org/styles/dark',lambda r:r.fulfill(json={'version':8,'sources':{},'glyphs':'https://example.invalid/{fontstack}/{range}.pbf','layers':[{'id':'background','type':'background','paint':{'background-color':'#222'}}]},headers={'Access-Control-Allow-Origin':'*'}))
             page=context.new_page()
+            page.on('pageerror',lambda error:print('Page error:',str(error),flush=True))
+            page.on('console',lambda message:print('Console:',message.text[:250],flush=True) if message.type=='error' else None)
             page.goto(args.url,wait_until='domcontentloaded')
             page.get_by_text('4 parking camera areas',exact=True).wait_for()
             page.get_by_text('0 connected',exact=False).wait_for()
