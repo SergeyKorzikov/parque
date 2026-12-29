@@ -20,12 +20,16 @@ with sync_playwright() as pw:
             page.goto(args.url,wait_until='domcontentloaded')
             page.get_by_text('4 parking camera areas',exact=True).wait_for()
             page.get_by_text('0 connected',exact=False).wait_for()
-            page.wait_for_function("""() => {
+            try:
+                page.wait_for_function("""() => {
               const map=document.querySelector('.map-canvas'), nodes=[...document.querySelectorAll('[data-camera-profile]')];
               if(!map||nodes.length!==4)return false;
               const r=map.getBoundingClientRect();
               return nodes.every(n=>{const b=n.getBoundingClientRect();return b.width>0&&b.height>0&&b.x>=r.x&&b.y>=r.y&&b.right<=r.right&&b.bottom<=r.bottom;});
             }""",timeout=25000)
+            except Exception:
+                print(page.locator('.map-canvas').evaluate("""map=>({bounds:map.getBoundingClientRect().toJSON(),markers:[...map.querySelectorAll('[data-camera-profile]')].map(n=>({profile:n.dataset.cameraProfile,bounds:n.getBoundingClientRect().toJSON()}))})"""),flush=True)
+                raise
             assert page.locator('[data-camera-profile]').count()==4
             assert page.locator('.public-view-marker').count()==7
             assert page.locator('[data-camera-profile][aria-label$="Availability unknown"]').count()==4

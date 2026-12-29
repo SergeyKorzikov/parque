@@ -39,8 +39,9 @@ function fitDemo(map: MapLibreMap, duration = 750) {
 
 /** Home must display the reviewed Moscow camera areas before any feed is connected. */
 function fitCameras(map: MapLibreMap,duration=0){
+  map.resize()
   const narrow=map.getContainer().clientWidth<700
-  const padding=narrow?{top:50,right:48,bottom:30,left:30}:{top:75,right:100,bottom:75,left:100}
+  const padding=narrow?{top:65,right:75,bottom:58,left:75}:{top:75,right:100,bottom:75,left:100}
   map.fitBounds(overviewBounds,{padding,maxZoom:11,duration,bearing:0,pitch:0,essential:false})
 }
 
