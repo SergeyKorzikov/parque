@@ -314,6 +314,38 @@
       "map_status": "not-connected",
       "coverage": "construction/road panorama; no validated parking rows",
       "processing_rights": "Public viewing advertised; automated occupancy processing rights not established."
+    },
+    {
+      "view_id": "set-public-view",
+      "fingerprint": "37972c47cf4c2228f8ae62a42a5391be6b6d55aa1dfe92beb89d05bb4bf7123f",
+      "provider": "Videocam public project viewing",
+      "public_listing": "https://youwebcams.org/moskva/zhk-set/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-29",
+      "capture_time_msk": [
+        "16:16:20",
+        "16:17:50"
+      ],
+      "evidence": "Two distinct decoded frames, current advancing Moscow overlay; mean scene difference excluding border/clock 4.038 grey-level units; explicitly named SET project, geographically distinct from other confirmed projects.",
+      "map_status": "public-viewing-page-only",
+      "coverage": "construction towers and cranes; no usable parking row",
+      "processing_rights": "Public viewing only; automated occupancy processing rights not established."
+    },
+    {
+      "view_id": "jois-public-view",
+      "fingerprint": "dc23a686cd72bb9d2dd60ef15b1d3831b82234a9e82752b62f41feb47ff7afef",
+      "provider": "Videocam public project viewing",
+      "public_listing": "https://youwebcams.org/moskva/zhk-jois/",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-29",
+      "capture_time_msk": [
+        "16:16:29",
+        "16:17:55"
+      ],
+      "evidence": "Two distinct decoded frames, current advancing Moscow overlay; mean scene difference excluding border/clock 9.518 grey-level units; explicitly named JOIS project, geographically distinct from other confirmed projects.",
+      "map_status": "public-viewing-page-only",
+      "coverage": "vertical construction tower view with lens moisture; no usable parking row",
+      "processing_rights": "Public viewing only; automated occupancy processing rights not established."
     }
   ],
   "historical_audit_not_additive": {
@@ -2612,5 +2644,417 @@
       }
     },
     "note": "27 HLS addresses and 44 public player references in the targeted batch are different classes of leads, not 71 distinct cameras. Unknown providers and view-only platforms are not downloaded. Verified count added only after repeated independent decoded frames."
+  },
+  "scheduled_review_20261229": {
+    "reports": 14,
+    "run_ids": [
+      51844933143,
+      51876878491,
+      51915544496,
+      51964736952,
+      51997195780,
+      52026989799,
+      52066169335,
+      52116970135,
+      52155985905,
+      52184672801,
+      52213192979,
+      52289438323,
+      52401620960,
+      52450829124
+    ],
+    "start": "2026-12-25T20:40:22.640319+00:00",
+    "end": "2026-12-29T04:43:46.993711+00:00",
+    "page_visits_not_unique": 5842,
+    "unique_reference_counts": {
+      "hls": 90,
+      "player": 186,
+      "view-only": 40
+    },
+    "unique_transport_probed": 55,
+    "transport_attempts": 336,
+    "advancing_attempts": 109,
+    "unique_advancing_leads": 20,
+    "advancing_leads": [
+      {
+        "fingerprint": "09ad58f6b2ba5f12c948b0adf521ba8a58efe3e9259c39a8de65c923d9d61aff",
+        "provider": "hls-spb03.timetechnology.ru",
+        "public_listings": [
+          "https://www.webcam-oko.ru/moskva-vid-iz-bashni-vostok-moskva-si/",
+          "https://www.world-cam.ru/cams/moscow-webcam-online/moscow-city-webcam-of-moscow-online/",
+          "https://world-cam.ru/cams/moscow-webcam-online/moscow-city-webcam-of-moscow-online/"
+        ],
+        "advancing_manifest_attempts": 8,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "0b7870d99c1a103718932151c8b4b6a751b65166aa800dffcd2f943c28cea81c",
+        "provider": "cam.indikom.ru",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-mytisch-00020151",
+          "https://novostroycity.ru/novostroiki/webcams/novoe-pushkino"
+        ],
+        "advancing_manifest_attempts": 7,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "37972c47cf4c2228f8ae62a42a5391be6b6d55aa1dfe92beb89d05bb4bf7123f",
+        "provider": "rtsp2.videocam.online",
+        "public_listings": [
+          "https://youwebcams.org/moskva/zhk-set/"
+        ],
+        "advancing_manifest_attempts": 3,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "4ee72ca71940d359876dac4c6aa9bf238745e843a33fe18596557a667ef3eeea",
+        "provider": "rtsp2.videocam.online",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-metropoliya-00021556"
+        ],
+        "advancing_manifest_attempts": 4,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "51f935a3ec3e5ba052d66964188b0756297924771d2cb75f97329b7b8b0f7d2f",
+        "provider": "cam.indikom.ru",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-vid-na-5-y-i-6-y-korpusa-00020164"
+        ],
+        "advancing_manifest_attempts": 6,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "6aa98d389eec4c0ed16d3f4f28fde24ccd8538c24bb367901c3a9029f944d110",
+        "provider": "rtsp2.videocam.online",
+        "public_listings": [
+          "https://cam-world.ru/cams/3-y-silikatnyy-proezd-00018298"
+        ],
+        "advancing_manifest_attempts": 6,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "797fc3fc7246d6ef83df1798444a00cb2c155bd6b7a5a1d8551732c6effe3ebd",
+        "provider": "cameras.inetcom.ru",
+        "public_listings": [
+          "https://www.world-cam.ru/cams/moscow-webcam-online/volgogradsky-prospekt-kuzminki-web-camera-online/",
+          "https://vits.tv/ru/cam/volgogradsky-prospect-moscow/",
+          "https://world-cam.ru/cams/moscow-webcam-online/volgogradsky-prospekt-kuzminki-web-camera-online/"
+        ],
+        "advancing_manifest_attempts": 1,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "90b9f5a67e958ab85534102677d9730f6e1516cdd60a46b60d2872c27cc36568",
+        "provider": "28.rxmx.ru",
+        "public_listings": [
+          "https://cam-world.ru/cams/ulitsa-minskaya-1-00018297"
+        ],
+        "advancing_manifest_attempts": 8,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "af269ae0263122366ae4c2b0a5548fa42c53865eb9fcc3804a9a743e2d10d6ad",
+        "provider": "rtsp2.videocam.online",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-na-2-y-ulitse-mashinostroeniya-00018296"
+        ],
+        "advancing_manifest_attempts": 8,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "c13e86292b301a88f617be1de1dd23bb14ef366f0da4579fefd55c495f327959",
+        "provider": "cam.indikom.ru",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-6-y-korpus-kommunarka-00020165"
+        ],
+        "advancing_manifest_attempts": 11,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "c29694b5950f5407fa7b25930d7ca55d28433ddeb9d6b26abefffb02be00f3bd",
+        "provider": "cam.indikom.ru",
+        "public_listings": [
+          "https://cam-world.ru/cams/veb-kamera-odintsovo-zhk-odingrad-00016820"
+        ],
+        "advancing_manifest_attempts": 2,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "cd10c8853e0e8fc32b1e0821767cde26d13991ee3e3be56501a1545494a7ac68",
+        "provider": "cam.indikom.ru",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/154-panorama-park-u-sosnovki-webcam-online",
+          "https://youwebcams.org/moskva/zhk-injoy/"
+        ],
+        "advancing_manifest_attempts": 10,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "ddd07035a5abd3f13545cc8a42b8c915a3a625ee5aa8094e6ed3cbc1ae885038",
+        "provider": "rtsp2.videocam.online",
+        "public_listings": [
+          "https://cam-world.ru/cams/zhk-siti-bey-vid-na-kvartal-atlantik-00015674"
+        ],
+        "advancing_manifest_attempts": 10,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "e77e3af514f806456062d7c3b3a74ba341d82f2618b585aa7fa7438d6ec9252b",
+        "provider": "cam.indikom.ru",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/200-novoe-pushkino-22-web-kamera-online-smotret-za-hodom-strojki-novoe-pushkino-corpus-22-webcam-online",
+          "https://novostroycity.ru/novostroiki/webcams/novoe-pushkino",
+          "https://www.hodstroitelstva.ru/spb/index.php/webcams/200-novoe-pushkino-22-web-kamera-online-smotret-za-hodom-strojki-novoe-pushkino-corpus-22-webcam-online"
+        ],
+        "advancing_manifest_attempts": 10,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "c405f0838dbf6cf73d9d884611f4f1fdf0516afe07f0e680a6d30408d5e817c7",
+        "provider": "rtsp2.videocam.online",
+        "public_listings": [
+          "https://cam-world.ru/cams/vid-na-sapronovo-00021559"
+        ],
+        "advancing_manifest_attempts": 8,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "6dc376d7bed43aa5451129c6ce093731776233294e54bb310e4661fbeb95bcc1",
+        "provider": "rtsp2.videocam.online",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/construction-photos/280-slava-webcams-online-the-official-web-camera-broadcast-moscow-leningradsky-prospekt-slava-apart"
+        ],
+        "advancing_manifest_attempts": 1,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "7a80636412e596b7bf751c5e795f0516ba4bd304fd7c667b93b29452975e3341",
+        "provider": "cam.indikom.ru",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/205-solnechnyj-gorod-korpus-12-1-12-3-webcam-online-12"
+        ],
+        "advancing_manifest_attempts": 1,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "92875c0ee9f49ce5f8a9b67433567d8d9108b5b28941df60fb4d4c8d1e4699d3",
+        "provider": "cam.indikom.ru",
+        "public_listings": [
+          "https://hodstroitelstva.ru/spb/index.php/webcams/140-chistoe-nebo-8-1-web-camera-online-setl-city-official-webcams-clear-sky-8-1"
+        ],
+        "advancing_manifest_attempts": 1,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "a30b9f687ea63af138a564c3beb6717387fed325a2c4e5359b210c0b6bcbb682",
+        "provider": "cam.indikom.ru",
+        "public_listings": [
+          "https://novostroycity.ru/novostroiki/webcams/novoe-pushkino"
+        ],
+        "advancing_manifest_attempts": 3,
+        "previously_verified_view": false
+      },
+      {
+        "fingerprint": "dc23a686cd72bb9d2dd60ef15b1d3831b82234a9e82752b62f41feb47ff7afef",
+        "provider": "rtsp2.videocam.online",
+        "public_listings": [
+          "https://youwebcams.org/moskva/zhk-jois/"
+        ],
+        "advancing_manifest_attempts": 1,
+        "previously_verified_view": false
+      }
+    ],
+    "reviewed_profile_decode_events": 26,
+    "current_followup": {
+      "date": "2026-12-29T13:13:55.517884+00:00",
+      "results": [
+        {
+          "fingerprint": "09ad58f6b2ba5f12c948b0adf521ba8a58efe3e9259c39a8de65c923d9d61aff",
+          "listing": "https://www.webcam-oko.ru/moskva-vid-iz-bashni-vostok-moskva-si/",
+          "status": "advancing-manifest",
+          "listing_checks": [
+            {
+              "listing": "https://www.webcam-oko.ru/moskva-vid-iz-bashni-vostok-moskva-si/",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "37972c47cf4c2228f8ae62a42a5391be6b6d55aa1dfe92beb89d05bb4bf7123f",
+          "listing": "https://youwebcams.org/moskva/zhk-set/",
+          "status": "advancing-manifest",
+          "listing_checks": [
+            {
+              "listing": "https://youwebcams.org/moskva/zhk-set/",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "4ee72ca71940d359876dac4c6aa9bf238745e843a33fe18596557a667ef3eeea",
+          "listing": "https://cam-world.ru/cams/veb-kamera-metropoliya-00021556",
+          "status": "advancing-manifest",
+          "listing_checks": [
+            {
+              "listing": "https://cam-world.ru/cams/veb-kamera-metropoliya-00021556",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "51f935a3ec3e5ba052d66964188b0756297924771d2cb75f97329b7b8b0f7d2f",
+          "listing": "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-vid-na-5-y-i-6-y-korpusa-00020164",
+          "status": "advancing-manifest",
+          "listing_checks": [
+            {
+              "listing": "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-vid-na-5-y-i-6-y-korpusa-00020164",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "6aa98d389eec4c0ed16d3f4f28fde24ccd8538c24bb367901c3a9029f944d110",
+          "listing": "https://cam-world.ru/cams/3-y-silikatnyy-proezd-00018298",
+          "status": "advancing-manifest",
+          "listing_checks": [
+            {
+              "listing": "https://cam-world.ru/cams/3-y-silikatnyy-proezd-00018298",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "797fc3fc7246d6ef83df1798444a00cb2c155bd6b7a5a1d8551732c6effe3ebd",
+          "listing": "https://www.world-cam.ru/cams/moscow-webcam-online/volgogradsky-prospekt-kuzminki-web-camera-online/",
+          "status": "first-robots-or-unavailable",
+          "listing_checks": [
+            {
+              "listing": "https://www.world-cam.ru/cams/moscow-webcam-online/volgogradsky-prospekt-kuzminki-web-camera-online/",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "90b9f5a67e958ab85534102677d9730f6e1516cdd60a46b60d2872c27cc36568",
+          "listing": "https://cam-world.ru/cams/ulitsa-minskaya-1-00018297",
+          "status": "advancing-manifest",
+          "listing_checks": [
+            {
+              "listing": "https://cam-world.ru/cams/ulitsa-minskaya-1-00018297",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "af269ae0263122366ae4c2b0a5548fa42c53865eb9fcc3804a9a743e2d10d6ad",
+          "listing": "https://cam-world.ru/cams/veb-kamera-na-2-y-ulitse-mashinostroeniya-00018296",
+          "status": "advancing-manifest",
+          "listing_checks": [
+            {
+              "listing": "https://cam-world.ru/cams/veb-kamera-na-2-y-ulitse-mashinostroeniya-00018296",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "c13e86292b301a88f617be1de1dd23bb14ef366f0da4579fefd55c495f327959",
+          "listing": "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-6-y-korpus-kommunarka-00020165",
+          "status": "advancing-manifest",
+          "listing_checks": [
+            {
+              "listing": "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-6-y-korpus-kommunarka-00020165",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "ddd07035a5abd3f13545cc8a42b8c915a3a625ee5aa8094e6ed3cbc1ae885038",
+          "listing": "https://cam-world.ru/cams/zhk-siti-bey-vid-na-kvartal-atlantik-00015674",
+          "status": "advancing-manifest",
+          "listing_checks": [
+            {
+              "listing": "https://cam-world.ru/cams/zhk-siti-bey-vid-na-kvartal-atlantik-00015674",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "6dc376d7bed43aa5451129c6ce093731776233294e54bb310e4661fbeb95bcc1",
+          "status": "not-recovered",
+          "listing_checks": [
+            {
+              "listing": "https://hodstroitelstva.ru/spb/index.php/construction-photos/280-slava-webcams-online-the-official-web-camera-broadcast-moscow-leningradsky-prospekt-slava-apart",
+              "status": "200"
+            }
+          ]
+        },
+        {
+          "fingerprint": "dc23a686cd72bb9d2dd60ef15b1d3831b82234a9e82752b62f41feb47ff7afef",
+          "listing": "https://youwebcams.org/moskva/zhk-jois/",
+          "status": "advancing-manifest",
+          "listing_checks": [
+            {
+              "listing": "https://youwebcams.org/moskva/zhk-jois/",
+              "status": "200"
+            }
+          ]
+        }
+      ]
+    },
+    "current_verified_unique_total": 24,
+    "note": "A playlist that advances is not proof of a new physical camera or useful parking view. Geography, duplicate view and capture time remain review gates. Automatic scan now prioritizes candidates not previously probed in recent schedule reports.",
+    "fresh_frame_review": {
+      "decoded_addresses": 5,
+      "decoded_frames": 10,
+      "new_unique_confirmed": 2,
+      "records": [
+        {
+          "fingerprint": "37972c47cf4c2228f8ae62a42a5391be6b6d55aa1dfe92beb89d05bb4bf7123f",
+          "clock_msk": [
+            "16:16:20",
+            "16:17:50"
+          ],
+          "mean_scene_difference": 4.038,
+          "decision": "new distinct SET project view"
+        },
+        {
+          "fingerprint": "4ee72ca71940d359876dac4c6aa9bf238745e843a33fe18596557a667ef3eeea",
+          "clock_msk": [
+            "16:16:16",
+            "16:17:46"
+          ],
+          "mean_scene_difference": 4.3,
+          "decision": "timed Metropolia view, physical duplicate review unresolved"
+        },
+        {
+          "fingerprint": "51f935a3ec3e5ba052d66964188b0756297924771d2cb75f97329b7b8b0f7d2f",
+          "clock_msk": [
+            "16:26:20",
+            "16:27:50"
+          ],
+          "mean_scene_difference": 4.478,
+          "decision": "clock approximately 10 minutes ahead of actual Moscow time; not verified"
+        },
+        {
+          "fingerprint": "dc23a686cd72bb9d2dd60ef15b1d3831b82234a9e82752b62f41feb47ff7afef",
+          "clock_msk": [
+            "16:16:29",
+            "16:17:55"
+          ],
+          "mean_scene_difference": 9.518,
+          "decision": "new distinct JOIS project view"
+        },
+        {
+          "fingerprint": "ddd07035a5abd3f13545cc8a42b8c915a3a625ee5aa8094e6ed3cbc1ae885038",
+          "clock_msk": [
+            "16:16:29",
+            "16:17:59"
+          ],
+          "mean_scene_difference": 6.296,
+          "decision": "timed City Bay view, physical duplicate review unresolved"
+        }
+      ]
+    }
   }
 }

@@ -162,3 +162,21 @@ test('City Bay overlay reads independently on dark and bright backgrounds, rejec
     assert.ok(Number.isNaN(cameraMinute(bad,now)))
   }
 })
+
+import {cameraRows,overviewBounds,overviewPoints,savedSourceValues} from './cameraHome.ts'
+test('bare Moscow home shows every reviewed profile without a URL or fabricated data',()=>{
+  const rows=cameraRows(true,{},{},false,{})
+  assert.equal(rows.length,profiles.length)
+  assert.ok(rows.every(r=>r.reading===null&&r.status==='Connect a permitted feed'))
+  assert.deepEqual(cameraRows(false,{},{},false,{}),[])
+  assert.ok(overviewPoints.every(([x,y])=>x>=overviewBounds[0][0]&&x<=overviewBounds[1][0]&&y>=overviewBounds[0][1]&&y<=overviewBounds[1][1]))
+})
+test('disconnected and out-of-view camera rows remain visible with unknown availability',()=>{
+  const row=cameraRows(true,{metropolia:'https://example.test/feed'},{},false,{},[0,0,1,1])
+  assert.equal(row.length,profiles.length)
+  assert.equal(row[0].status,'Outside map view')
+  assert.equal(row[0].reading,null)
+  assert.equal(cameraRows(true,{},{},true,{}).length,profiles.length)
+  assert.deepEqual(savedSourceValues('bad'),[])
+  assert.deepEqual(savedSourceValues(JSON.stringify([null,'http://example.test/a','https://example.test/a'])),['https://example.test/a'])
+})

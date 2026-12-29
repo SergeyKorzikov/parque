@@ -102,6 +102,19 @@ ADDITIONAL_ROOTS = [
     'https://camguide.net/ru/europe/russia/moscow/',
     'https://www.spotcameras.com/en/cams/Europe/Russia/5222-Moscow-iVideon-Russia',
     'https://overlookcams.com/cam/moscow/',
+    # 29 Dec: public parking-oriented catalogue leads, not camera endpoints.
+    'https://mosday.ru/webcam/',
+    'https://webcams.org.ru/moscow.htm',
+    'https://webcam.scs.com.ua/en/europe/russia/moscow/pavilion4p/',
+    'https://webcam.scs.com.ua/en/europe/russia/moscow/kashirskoe/',
+    'https://worldviewstream.com/webcams/europe/russia/moscow/moscow-red7',
+    'https://www.geocam.ru/online/pribrezhnyy-proezd-2/',
+    'https://www.geocam.ru/en/online/taganskaya-square/',
+    'https://www.geocam.ru/en/in/levoberezhny/',
+    'https://en.youwebcams.org/location/moscow/',
+    'https://www.geocam.ru/online/citybayemba/',
+    'https://www.geocam.ru/online/citybay-1/',
+    'https://www.geocam.ru/online/citybay11/',
 ]
 SOURCES = list(dict.fromkeys([*PAGES, INDEX, *ROOTS, HOD, ZEL,
                             *DISTRICT_ROOTS.values(), *ADDITIONAL_ROOTS]))
@@ -502,7 +515,33 @@ def probe_dash_pair(client,url,wait=12):
     if b is None:return 'second-'+status
     return 'advancing-dash-manifest' if b[0]>a[0] and b[1]!=a[1] else 'not-advancing'
 
-def audit_transient(summary,urls,client,reviewed,video_check,manifest_check,cycle,verified=None):
+def historical_attempts(folder):
+    # Only sanitized prior reports downloaded by the repository workflow.
+    # Count transport attempts by fingerprint, not directory/page visits.
+    attempts=Counter()
+    if folder is None:return attempts
+    for path in sorted(folder.glob('*/report.json'))[-30:]:
+        try:
+            if path.stat().st_size>5_000_000:continue
+            report=json.loads(path.read_text())
+            if report.get('schema')!=4:continue
+            for row in report.get('candidates',[]):
+                fp=row.get('fingerprint','')
+                if re.fullmatch(r'[a-f0-9]{64}',fp) and row.get('transport_status'):
+                    attempts[fp]+=1
+        except (OSError,ValueError,TypeError,AttributeError):continue
+    return attempts
+
+
+def probe_order(candidates,cycle,attempts):
+    items=sorted(candidates)
+    if not items:return []
+    offset=(cycle*MAX_CANDIDATE_PROBES)%len(items)
+    rotated=items[offset:]+items[:offset]
+    return sorted(rotated,key=lambda fp:attempts.get(fp,0))[:MAX_CANDIDATE_PROBES]
+
+
+def audit_transient(summary,urls,client,reviewed,video_check,manifest_check,cycle,verified=None,attempts=None):
     # Never keep or publish URLs, frames, signed player URLs or media keys.
     rows={r['fingerprint']:r for r in summary['candidates']}
     verified=set() if verified is None else verified
@@ -518,16 +557,15 @@ def audit_transient(summary,urls,client,reviewed,video_check,manifest_check,cycl
                 r.update(width=result['width'],height=result['height'],playlist_timestamp=result.get('timestamp',False),playlist_time=result.get('playlist_time'),playlist_time_status=result.get('playlist_time_status','absent'))
             del frame
     if manifest_check:
-        candidates=sorted(set(urls)-reviewed-verified)
+        candidates=probe_order(set(urls)-reviewed-verified,cycle,attempts or {})
         if candidates:
-            offset=(cycle*MAX_CANDIDATE_PROBES)%len(candidates)
-            candidates=(candidates[offset:]+candidates[:offset])[:MAX_CANDIDATE_PROBES]
             with ThreadPoolExecutor(max_workers=4) as pool:
                 for fp,status in zip(candidates,pool.map(lambda fp:probe_dash_pair(client,urls[fp]) if rows[fp].get('kind')=='dash' else probe_manifest_pair(client,urls[fp]),candidates)):
                     rows[fp]['transport_status']=status
     summary['reviewed_sampled']=sum('sample_status' in r for r in rows.values())
     summary['manifest_probed']=sum('transport_status' in r for r in rows.values())
     summary['advancing_manifests']=sum(r.get('transport_status') in ('advancing-manifest','advancing-dash-manifest') for r in rows.values())
+    summary['previously_unprobed_attempts']=sum('transport_status' in r and not (attempts or {}).get(fp) for fp,r in rows.items())
 
 
 def main():
@@ -539,6 +577,7 @@ def main():
     parser.add_argument('--pages', type=int, default=12, help='Page limit per catalog')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--video-check', action='store_true')
+    parser.add_argument('--history-dir',type=Path,help='Prior sanitized discovery report directories; prioritize not-yet-probed fingerprints')
     args = parser.parse_args()
     if not 1 <= args.pages <= MAX_PAGES:
         parser.error(f'pages must be between 1 and {MAX_PAGES}')
@@ -558,7 +597,7 @@ def main():
     # on addresses already independently confirmed in earlier audits.
     ledger=json.loads(LEDGER_FILE.read_text())
     verified={r['fingerprint'] for r in ledger['verified_live_streams']}
-    audit_transient(summary,urls,client,reviewed,args.video_check,args.manifest_check,hour,verified)
+    audit_transient(summary,urls,client,reviewed,args.video_check,args.manifest_check,hour,verified,historical_attempts(args.history_dir))
     report={'schema':4,'checked_at':now.isoformat(),'roots_checked':len(reports),
             'unique_listing_pages_checked':len(client.listing_cache),'robots_status':client.robots_status,**summary}
     args.out.parent.mkdir(parents=True, exist_ok=True)
