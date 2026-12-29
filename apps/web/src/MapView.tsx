@@ -331,7 +331,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref)
       link.setAttribute('aria-label',view.name+' public view (opens source; availability unknown)')
       link.title='Opens public viewing page · availability unknown'
       const name=document.createElement('strong')
-      name.textContent=view.name+' ↗'
+      name.textContent=view.name+(view.additionalViews?.length?' · '+(view.additionalViews.length+1)+' views':'')+' ↗'
       const label=document.createElement('small')
       label.textContent=view.scene==='panorama'?'Panorama · no parking data':'Public view · Unknown'
       link.append(name,label)

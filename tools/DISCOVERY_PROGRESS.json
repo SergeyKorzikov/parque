@@ -295,7 +295,7 @@
         "21:02:18"
       ],
       "evidence": "Three decoded distinct 1920×1080 frames, advancing visible Moscow date/time, changing scenery outside clock strip, different physical view from the prior Citizen construction view. YOLOX-S 1,1,0 vehicle-class detections; automatic row review zero positions.",
-      "map_status": "not-connected",
+      "map_status": "public-viewing-page-only",
       "coverage": "construction panorama; no usable parking rows",
       "processing_rights": "Public viewing advertised; automated occupancy processing rights not established."
     },
@@ -343,9 +343,41 @@
         "16:17:55"
       ],
       "evidence": "Two distinct decoded frames, current advancing Moscow overlay; mean scene difference excluding border/clock 9.518 grey-level units; explicitly named JOIS project, geographically distinct from other confirmed projects.",
-      "map_status": "public-viewing-page-only",
+      "map_status": "grouped-public-viewing-page",
       "coverage": "vertical construction tower view with lens moisture; no usable parking row",
       "processing_rights": "Public viewing only; automated occupancy processing rights not established."
+    },
+    {
+      "view_id": "jois-second-public-view",
+      "fingerprint": "6aa98d389eec4c0ed16d3f4f28fde24ccd8538c24bb367901c3a9029f944d110",
+      "provider": "Videocam public project viewing",
+      "public_listing": "https://cam-world.ru/cams/3-y-silikatnyy-proezd-00018298",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-29",
+      "capture_time_msk": [
+        "16:43:14",
+        "16:44:44"
+      ],
+      "evidence": "Two separately decoded 1920x1080 frames with current, advancing Moscow overlays; mean scene difference 2.703 outside clock band. Side-by-side comparison against dc23a686 shows different viewing perspective, not a mirrored or cropped copy.",
+      "map_status": "grouped-public-viewing-page",
+      "coverage": "panorama",
+      "processing_rights": "Public viewing only; authorization for automatic parking processing not established."
+    },
+    {
+      "view_id": "metropolia-second-public-view",
+      "fingerprint": "af269ae0263122366ae4c2b0a5548fa42c53865eb9fcc3804a9a743e2d10d6ad",
+      "provider": "Videocam public project viewing",
+      "public_listing": "https://cam-world.ru/cams/veb-kamera-na-2-y-ulitse-mashinostroeniya-00018296",
+      "location": "Moscow, Russia",
+      "checked_date": "2026-12-29",
+      "capture_time_msk": [
+        "16:43",
+        "16:44"
+      ],
+      "evidence": "Two separately decoded 1920x1080 frames; overlay current to minute precision (seconds washed out against snow-covered cars), scene change 3.821 outside clock band. Comparison against known 761db173 and duplicate 4ee72ca7 shows distinct downward view.",
+      "map_status": "grouped-public-viewing-page",
+      "coverage": "parking-row-candidate; snow obscures bay geometry",
+      "processing_rights": "Public viewing only; authorization for automatic parking processing not established."
     }
   ],
   "historical_audit_not_additive": {
@@ -3056,5 +3088,218 @@
         }
       ]
     }
+  },
+  "latest_public_catalog_audit": {
+    "checked_date": "2026-12-29",
+    "root_count": 18,
+    "root_statuses": {
+      "200": 12,
+      "robots-or-unavailable": 5,
+      "503": 1
+    },
+    "detail_pages": 160,
+    "detail_statuses": {
+      "200": 160
+    },
+    "unique_references": {
+      "hls": 24,
+      "player": 28,
+      "view-only": 10
+    },
+    "legacy_traffic_pages": 55,
+    "transport_probe_count": 9,
+    "transport_probe_statuses": {
+      "first-robots-or-unavailable": 5,
+      "advancing-manifest": 4
+    },
+    "decoded_candidate_addresses": 9,
+    "decoded_candidate_frames": 18,
+    "new_unique_confirmed": 2,
+    "current_verified_unique_total": 26,
+    "review_records": [
+      {
+        "fingerprint": "09ad58f6b2ba5f12c948b0adf521ba8a58efe3e9259c39a8de65c923d9d61aff",
+        "listing": "https://www.world-cam.ru/cams/moscow-webcam-online/moscow-city-webcam-of-moscow-online/",
+        "capture_receipt_utc": "2026-12-29T13:43:23+00:00",
+        "round": 0
+      },
+      {
+        "fingerprint": "6aa98d389eec4c0ed16d3f4f28fde24ccd8538c24bb367901c3a9029f944d110",
+        "listing": "https://cam-world.ru/cams/3-y-silikatnyy-proezd-00018298",
+        "capture_receipt_utc": "2026-12-29T13:43:25+00:00",
+        "round": 0
+      },
+      {
+        "fingerprint": "90b9f5a67e958ab85534102677d9730f6e1516cdd60a46b60d2872c27cc36568",
+        "listing": "https://cam-world.ru/cams/ulitsa-minskaya-1-00018297",
+        "capture_receipt_utc": "2026-12-29T13:43:25+00:00",
+        "round": 0
+      },
+      {
+        "fingerprint": "af269ae0263122366ae4c2b0a5548fa42c53865eb9fcc3804a9a743e2d10d6ad",
+        "listing": "https://cam-world.ru/cams/veb-kamera-na-2-y-ulitse-mashinostroeniya-00018296",
+        "capture_receipt_utc": "2026-12-29T13:43:25+00:00",
+        "round": 0
+      },
+      {
+        "fingerprint": "c13e86292b301a88f617be1de1dd23bb14ef366f0da4579fefd55c495f327959",
+        "listing": "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-6-y-korpus-kommunarka-00020165",
+        "capture_receipt_utc": "2026-12-29T13:43:33+00:00",
+        "round": 0
+      },
+      {
+        "fingerprint": "09ad58f6b2ba5f12c948b0adf521ba8a58efe3e9259c39a8de65c923d9d61aff",
+        "listing": "https://www.world-cam.ru/cams/moscow-webcam-online/moscow-city-webcam-of-moscow-online/",
+        "capture_receipt_utc": "2026-12-29T13:44:55+00:00",
+        "round": 1
+      },
+      {
+        "fingerprint": "6aa98d389eec4c0ed16d3f4f28fde24ccd8538c24bb367901c3a9029f944d110",
+        "listing": "https://cam-world.ru/cams/3-y-silikatnyy-proezd-00018298",
+        "capture_receipt_utc": "2026-12-29T13:44:56+00:00",
+        "round": 1
+      },
+      {
+        "fingerprint": "90b9f5a67e958ab85534102677d9730f6e1516cdd60a46b60d2872c27cc36568",
+        "listing": "https://cam-world.ru/cams/ulitsa-minskaya-1-00018297",
+        "capture_receipt_utc": "2026-12-29T13:44:56+00:00",
+        "round": 1
+      },
+      {
+        "fingerprint": "af269ae0263122366ae4c2b0a5548fa42c53865eb9fcc3804a9a743e2d10d6ad",
+        "listing": "https://cam-world.ru/cams/veb-kamera-na-2-y-ulitse-mashinostroeniya-00018296",
+        "capture_receipt_utc": "2026-12-29T13:44:56+00:00",
+        "round": 1
+      },
+      {
+        "fingerprint": "c13e86292b301a88f617be1de1dd23bb14ef366f0da4579fefd55c495f327959",
+        "listing": "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-6-y-korpus-kommunarka-00020165",
+        "capture_receipt_utc": "2026-12-29T13:45:04+00:00",
+        "round": 1
+      },
+      {
+        "fingerprint": "d01956036f62d1210bf0741d7e8c3a6bd393b0425c15b4cd2eeebe7ed4d40bcc",
+        "listing": "https://cam-world.ru/cams/kamera-s-vidom-na-icity-00021560",
+        "capture_receipt_utc": "2026-12-29T13:45:16+00:00",
+        "round": 0
+      },
+      {
+        "fingerprint": "4ee72ca71940d359876dac4c6aa9bf238745e843a33fe18596557a667ef3eeea",
+        "listing": "https://cam-world.ru/cams/veb-kamera-metropoliya-00021556",
+        "capture_receipt_utc": "2026-12-29T13:45:16+00:00",
+        "round": 0
+      },
+      {
+        "fingerprint": "51f935a3ec3e5ba052d66964188b0756297924771d2cb75f97329b7b8b0f7d2f",
+        "listing": "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-vid-na-5-y-i-6-y-korpusa-00020164",
+        "capture_receipt_utc": "2026-12-29T13:45:14+00:00",
+        "round": 0
+      },
+      {
+        "fingerprint": "cd10c8853e0e8fc32b1e0821767cde26d13991ee3e3be56501a1545494a7ac68",
+        "listing": "https://youwebcams.org/moskva/zhk-injoy/",
+        "capture_receipt_utc": "2026-12-29T13:45:15+00:00",
+        "round": 0
+      },
+      {
+        "fingerprint": "d01956036f62d1210bf0741d7e8c3a6bd393b0425c15b4cd2eeebe7ed4d40bcc",
+        "listing": "https://cam-world.ru/cams/kamera-s-vidom-na-icity-00021560",
+        "capture_receipt_utc": "2026-12-29T13:46:35+00:00",
+        "round": 1
+      },
+      {
+        "fingerprint": "4ee72ca71940d359876dac4c6aa9bf238745e843a33fe18596557a667ef3eeea",
+        "listing": "https://cam-world.ru/cams/veb-kamera-metropoliya-00021556",
+        "capture_receipt_utc": "2026-12-29T13:46:36+00:00",
+        "round": 1
+      },
+      {
+        "fingerprint": "51f935a3ec3e5ba052d66964188b0756297924771d2cb75f97329b7b8b0f7d2f",
+        "listing": "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-vid-na-5-y-i-6-y-korpusa-00020164",
+        "capture_receipt_utc": "2026-12-29T13:46:37+00:00",
+        "round": 1
+      },
+      {
+        "fingerprint": "cd10c8853e0e8fc32b1e0821767cde26d13991ee3e3be56501a1545494a7ac68",
+        "listing": "https://youwebcams.org/moskva/zhk-injoy/",
+        "capture_receipt_utc": "2026-12-29T13:46:37+00:00",
+        "round": 1
+      }
+    ],
+    "decisions": {
+      "09ad58f6": "changing nighttime skyline; no reliable capture-time overlay, do not count",
+      "6aa98d38": "new verified distinct JOIS view",
+      "90b9f5a6": "changing panorama, no capture-time overlay, do not count",
+      "af269ae0": "new verified distinct Metropolia view, parking-row candidate only",
+      "c13e8629": "clock ahead approximately 3m40s, do not count",
+      "4ee72ca7": "confirmed duplicate of 761db173 by side-by-side visual check, do not count",
+      "51f935a3": "clock ahead approximately 10m, do not count",
+      "cd10c885": "clock approximately 2m40s behind receipt; current latency not established, do not count",
+      "d0195603": "current overlay and changing scene, duplicate check against 422116b1 unavailable, do not count"
+    },
+    "transport_probes": [
+      {
+        "fingerprint": "76268a65350ad3f96424afb95d1ba525055e47f30af2edcc756abbd64dfb4e9c",
+        "listing": "https://cam-world.ru/cams/ploschad-krestyanskaya-zastava-00024431",
+        "title": "LIVE LIVE HLS Stream Площадь Крестьянская Застава Россия → Москва",
+        "status": "first-robots-or-unavailable"
+      },
+      {
+        "fingerprint": "50541f7b5a328812b8b3d76ab51228ac5a9f4c3929e6c0addbd45338ecf0b791",
+        "listing": "https://cam-world.ru/cams/ulitsa-yunyh-lenintsev-00024429",
+        "title": "LIVE LIVE HLS Stream Улица Юных Ленинцев Россия → Москва",
+        "status": "first-robots-or-unavailable"
+      },
+      {
+        "fingerprint": "b9f6ad6893080b27eeb5889401c4b4bb970ff560e0e90761bda126159102e0c3",
+        "listing": "https://cam-world.ru/cams/ulitsa-akademika-skryabina-00024428",
+        "title": "LIVE LIVE HLS Stream Улица Академика Скрябина Россия → Москва",
+        "status": "first-robots-or-unavailable"
+      },
+      {
+        "fingerprint": "41f34b56b107bc1d9b2c16b6558d39601122b7f27ff8d1f80bf6e9d1238dd14b",
+        "listing": "https://youwebcams.org/moskva/zhk-fajv-tauers/",
+        "title": "Веб-камера Москвы, ЖК «Файв Тауэрс»",
+        "status": "first-robots-or-unavailable"
+      },
+      {
+        "fingerprint": "d01956036f62d1210bf0741d7e8c3a6bd393b0425c15b4cd2eeebe7ed4d40bcc",
+        "listing": "https://cam-world.ru/cams/kamera-s-vidom-na-icity-00021560",
+        "title": "LIVE LIVE HLS Stream Камера с видом на iCity Россия → Москва",
+        "status": "advancing-manifest"
+      },
+      {
+        "fingerprint": "4ee72ca71940d359876dac4c6aa9bf238745e843a33fe18596557a667ef3eeea",
+        "listing": "https://cam-world.ru/cams/veb-kamera-metropoliya-00021556",
+        "title": "LIVE LIVE HLS Stream ЖК Метрополия, Москва Россия → Москва",
+        "status": "advancing-manifest"
+      },
+      {
+        "fingerprint": "db1de43653844ccc0d4399d355bd6db6b49955c5c154251a40359252384bf53c",
+        "listing": "https://cam-world.ru/cams/veb-kamera-moskvy-2-00021378",
+        "title": "LIVE LIVE HLS Stream Жилой квартал Алтуфьевское Россия → Москва",
+        "status": "first-robots-or-unavailable"
+      },
+      {
+        "fingerprint": "51f935a3ec3e5ba052d66964188b0756297924771d2cb75f97329b7b8b0f7d2f",
+        "listing": "https://cam-world.ru/cams/veb-kamera-zhk-filatov-lug-vid-na-5-y-i-6-y-korpusa-00020164",
+        "title": "LIVE LIVE HLS Stream Веб-камера ЖК «Филатов луг»: вид на 5-й и 6-й корпуса Россия → Москва",
+        "status": "advancing-manifest"
+      },
+      {
+        "fingerprint": "cd10c8853e0e8fc32b1e0821767cde26d13991ee3e3be56501a1545494a7ac68",
+        "listing": "https://youwebcams.org/moskva/zhk-injoy/",
+        "title": "Веб камера Москва, ЖК INJOY",
+        "status": "advancing-manifest"
+      }
+    ],
+    "audit_inventory": "tools/discovery_reviews/2026-12-29-public-catalogs.json",
+    "player_page_checks": 28,
+    "player_page_statuses": {
+      "robots-or-unavailable": 17,
+      "200": 10,
+      "redirect-unreviewed": 1
+    },
+    "player_page_new_direct_media": 0
   }
 }

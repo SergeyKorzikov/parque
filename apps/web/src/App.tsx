@@ -235,6 +235,7 @@ export function App() {
               <button className="street-link" onClick={()=>map.current?.fly(view.area,14)}>{view.name}</button>
               <a href={view.page} target="_blank" rel="noopener noreferrer">Open view ↗</a>
               <small>{view.scene==='panorama'?'Panorama · no parking data':'Availability unknown'} · checked {view.checked}</small>
+              {view.additionalViews?.map(extra=><a key={extra.page} className="additional-view-link" href={extra.page} target="_blank" rel="noopener noreferrer">{extra.name} ↗ · checked {extra.checked}</a>)}
             </div>)}
           </section>}
           {demo && <section className="coverage-card">
@@ -282,7 +283,7 @@ export function App() {
     {discovery!==null && <Moscow initial={discovery} close={()=>{setDiscovery(null);if(!connected)history.replaceState(null,"","#moscow")}}/>}
     {about && <div className="dialog-backdrop" onClick={() => setAbout(false)}><section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title" onClick={e => e.stopPropagation()}>
       <div className="detail-top"><span className="wordmark">parque.</span><button className="icon-button" aria-label="Close about" onClick={() => setAbout(false)}><Icon kind="close"/></button></div>
-      <h2 id="about-title">About parque</h2><p>Version 0.6.7 — parking map. Parking map is independent of availability observations.</p>
+      <h2 id="about-title">About parque</h2><p>Version 0.6.8 — parking map. Parking map is independent of availability observations.</p>
       <p>Singapore · Housing &amp; Development Board via data.gov.sg · <a href="https://data.gov.sg/datasets/d_23f946fa557947f93a8043bbef41dd09/view">Carpark Information</a> · <a href="https://data.gov.sg/datasets/d_ca933a644e55d34fe21f28b8052fac63/view">Availability</a> · <a href="https://data.gov.sg/open-data-licence">Open Data Licence</a></p>
       <p>Location is requested only on demand and is not stored by parque. Map tiles are provided by OpenFreeMap; map requests go to that provider. Online connection required.</p>
       <p><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors / ODbL</a></p>

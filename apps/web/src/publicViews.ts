@@ -14,6 +14,7 @@ export type PublicView = {
   relatedProfile?:string
   scene?:'parking-candidate'|'panorama'
   areaSource?:string
+  additionalViews?:{name:string;page:string;checked:string}[]
 }
 export const publicViews:PublicView[] = [
   {
@@ -24,7 +25,8 @@ export const publicViews:PublicView[] = [
   {
     id:'metropolia-public-view',name:'Metropolia · street view',area:[37.69207,55.72056],
     page:'https://novostroycity.ru/novostroiki/webcams/zhk-metropolija',
-    checked:'2026-12-25',availability:'unknown',relatedProfile:'metropolia'
+    checked:'2026-12-25',availability:'unknown',relatedProfile:'metropolia',
+    additionalViews:[{name:'Metropolia · second view',page:'https://cam-world.ru/cams/veb-kamera-na-2-y-ulitse-mashinostroeniya-00018296',checked:'2026-12-29'}]
   },
   {
     id:'slava-public-view',name:'Slava',area:[37.581179,55.779508],
@@ -60,6 +62,13 @@ export const publicViews:PublicView[] = [
     id:'jois-public-view',name:'JOIS',area:[37.507888,55.773348],
     page:'https://youwebcams.org/moskva/zhk-jois/',
     checked:'2026-12-29',availability:'unknown',scene:'panorama',
-    areaSource:'https://moscow-city.guide/zhilishchnye-komlpeksy-bolshogo-siti/zhk-jois/'
+    areaSource:'https://moscow-city.guide/zhilishchnye-komlpeksy-bolshogo-siti/zhk-jois/',
+    additionalViews:[{name:'JOIS · second view',page:'https://cam-world.ru/cams/3-y-silikatnyy-proezd-00018298',checked:'2026-12-29'}]
+  },
+  {
+    id:'cityzen-public-view',name:'CityZEN',area:[37.4471,55.8334],
+    page:'https://cam-world.ru/cams/veb-kamera-tushino-00021558',
+    checked:'2026-12-25',availability:'unknown',scene:'panorama',
+    areaSource:'https://novodoma.ru/moskva/zhk-cityzen/'
   }
 ]

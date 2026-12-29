@@ -51,6 +51,7 @@
 .public-view-marker[hidden]{display:none}
 .public-view-marker:focus-visible{outline:2px solid #e1e4e7;outline-offset:2px}
 .public-view-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px}
+.additional-view-link{flex-basis:100%;font-size:11px}
 .public-view-row small{flex-basis:100%;color:var(--muted);font-size:11px}
 
 /* Large reviewed rows must not obscure other overview markers. */
